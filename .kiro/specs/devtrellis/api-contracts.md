@@ -259,7 +259,7 @@ _Protected_
       "difficulty": "beginner",
       "technology": "javascript",
       "orderIndex": 2,
-      "completionStatus": "in_progress"
+      "completionStatus": "needs_improvement"
     }
   ],
   "meta": { "total": 10, "page": 1, "limit": 20, "hasNext": false }
@@ -294,7 +294,7 @@ _Protected_
       { "text": "Consider block scope vs. function scope." }
     ],
     "orderIndex": 2,
-    "completionStatus": "not_started"
+    "completionStatus": "needs_improvement"
   }
 }
 ```

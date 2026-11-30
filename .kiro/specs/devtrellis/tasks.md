@@ -162,15 +162,19 @@ Tasks are ordered for execution. Each task has a clear definition of done. Do no
 - Create `server/src/services/diagnosticsEngine.js` implementing the 5-stage pipeline described in architecture §7.
 - Stage 1: load rules for given language + generic; run `match()` against input.
 - Stage 2: parse stack trace frames with regex.
-- Stage 3: build `RuleResult` from first matched rule (highest severity).
-- Stage 4: if `AI_PROVIDER` configured, call `aiProvider.complete()` with structured prompt; on failure catch and skip.
-- Stage 5: merge results, set `confidence`.
-- Exported function: `async analyze(input) → DiagnosticResult`.
+- Stage 3: build `RuleResult` from matched rules (highest severity first). If no rules match, `diagnostic_status = 'clean'`.
+- Stage 4: if `AI_PROVIDER` is configured, call `aiProvider.complete()` with structured prompt; on any failure, timeout, or `AIUnavailableError`, skip the stage silently. AI output may only supplement explanation text — it must not alter `diagnostic_status`, `matched_rules`, or `parsedFrames`.
+- Stage 5: merge results, set `confidence = 'ai'` if AI succeeded, `'rule'` otherwise.
+- Always include `diagnosticLimitation` in the returned object.
+- Exported function: `async analyze(input) → DiagnosticResult`. Must never throw to the caller; wrap the entire pipeline in try/catch and return `diagnostic_status = 'analysis_failed'` on unexpected error.
 
-**Definition of done:**  
-- `analyze()` with no AI provider configured returns a rule-based result in < 500 ms.  
-- `analyze()` with unknown language falls back to generic rules.  
-- Unit tests for each stage.
+**Definition of done:**
+- `analyze()` with no AI provider configured returns a rule-based result in < 500 ms.
+- `analyze()` with unknown language falls back to generic rules.
+- `analyze()` on internal exception returns `{ diagnostic_status: 'analysis_failed', … }` without throwing.
+- AI stage failure does not alter `diagnostic_status`; only the rule engine sets that field.
+- `diagnosticLimitation` is present on every returned object.
+- Unit tests cover: rule match, no-match (clean), stack parse, AI skip on unavailable, exception path.
 
 ---
 
@@ -194,15 +198,18 @@ Tasks are ordered for execution. Each task has a clear definition of done. Do no
 **Depends on:** TASK-010
 
 - Create `server/src/services/aiProvider.js` with the `complete(prompt, options)` interface.
-- Implement `none` mode (throws `AIUnavailableError`).
-- Implement `openai` mode (using `fetch` to OpenAI Chat Completions API, no extra SDK).
-- Structure prompts for diagnostics: include language, error, code, matched rules → request structured JSON explanation.
-- 10-second timeout; on timeout throw `AIUnavailableError`.
-- Document how to add new providers.
+- Implement `none` mode (throws `AIUnavailableError`). This is the default when `AI_PROVIDER` is unset.
+- Implement `openai` mode using native `fetch` to the Chat Completions API (no SDK dependency).
+- 10-second timeout on AI calls; on timeout throw `AIUnavailableError`.
+- Structure prompts for diagnostics: include language, error message, code (truncated to 2,000 chars), matched rules → request a JSON object with `enhancedExplanation` and `additionalSuggestion` fields only.
+- Document how to add a new provider in a code comment at the top of the file.
+- The application must function fully and correctly when `AI_PROVIDER` is unset or set to `none`. No feature should degrade beyond the AI enhancement itself.
 
-**Definition of done:**  
-- With `AI_PROVIDER=none`, `complete()` throws `AIUnavailableError`; diagnostics engine returns rule result.  
-- With a valid `AI_PROVIDER=openai` and key, `complete()` returns a text response (manual test only; no key required for CI).
+**Definition of done:**
+- With `AI_PROVIDER` unset, the entire application starts and all endpoints respond correctly.
+- With `AI_PROVIDER=none`, `complete()` throws `AIUnavailableError`; diagnostics engine returns a rule result with `confidence = 'rule'`.
+- AI failure never produces a 5xx response; the client always receives a valid diagnostic result.
+- Manual test with `AI_PROVIDER=openai` and a valid key returns an enriched explanation (no CI key required).
 
 ---
 
@@ -231,15 +238,18 @@ Tasks are ordered for execution. Each task has a clear definition of done. Do no
 **Depends on:** TASK-011
 
 - Create `server/src/modules/analytics/categorySkillMap.js`: maps error categories to skill names.
-- Implement skill score upsert logic in a shared `skillService.js`.
+- Implement skill score upsert logic in `server/src/services/skillService.js`. Use `diagnostic_status` as the input signal, not a pass/fail flag. Neutral score (0.5) is applied for `analysis_failed`.
 - Implement `analytics` module (router, controller, service).
 - Endpoints: GET `/progress`, GET `/analytics/overview`.
-- Overview computes: total completed, streak, skill scores, top error categories, recommendation.
-- Streak: count consecutive calendar days (UTC) with at least one submission.
+- Overview computes: total completed challenges, streak, skill progress estimates, top error categories, recommendation.
+- In all responses, skill data is returned under `skillProgress` with an `estimatedProgress` numeric field and a `label` string. The `label` must state that the value is an estimate, not a measurement.
+- Streak: count consecutive UTC calendar days with at least one submission.
 
-**Definition of done:**  
-- GET `/analytics/overview` returns all required fields.  
+**Definition of done:**
+- GET `/analytics/overview` returns all required fields including `skillProgress` with per-entry `label`.
+- Skill score is 0.5 (neutral) after one `analysis_failed` submission from a 0.5 baseline.
 - Skill score updates after each submission and diagnostic (integration test).
+- GET `/progress` returns `needs_improvement` and `completed` values, never `in_progress` or `passed`.
 
 ---
 
@@ -290,11 +300,11 @@ Tasks are ordered for execution. Each task has a clear definition of done. Do no
 **Depends on:** TASK-017
 
 - `views/pages/learning-paths.ejs`: grid of paths with enrol/withdraw.
-- `views/pages/learning-path-detail.ejs`: challenge list with progress indicators.
+- `views/pages/learning-path-detail.ejs`: challenge list with progress indicators using `needs_improvement` / `completed` labels.
 - `views/pages/challenge-detail.ejs`: full challenge view with code editor (CodeMirror or plain `<textarea>`).
-- `views/pages/submission-result.ejs`: diagnostic result display.
+- `views/pages/submission-result.ejs`: display `diagnosticStatus`, explanation, suggested fix. Always render `diagnosticLimitation` as a clearly labelled disclaimer box. Provide a "Mark as Complete" button that calls PATCH `/submissions/:id/complete` — do not auto-complete on `clean` status.
 
-**Definition of done:** Full challenge submission workflow works end-to-end in browser.
+**Definition of done:** Full challenge submission workflow works end-to-end in browser. `diagnosticLimitation` disclaimer is always visible on the result page. "Mark as Complete" updates the UI without a page reload.
 
 ---
 
@@ -327,13 +337,14 @@ Tasks are ordered for execution. Each task has a clear definition of done. Do no
 **Priority:** High  
 **Depends on:** TASK-005
 
-- Rename Flutter app from `mobile` to `devtrellis` in `pubspec.yaml`.
-- Add dependencies: `http`, `flutter_secure_storage`, `provider` or `riverpod`, `go_router`.
-- Create `mobile/lib/core/api/api_client.dart`: base URL config, auth header injection, 401 refresh retry, error parsing.
-- Create `mobile/lib/core/auth/auth_provider.dart`: holds auth state, exposes login/logout/refresh.
-- Create `mobile/lib/core/models/`: Dart model classes for Profile, LearningPath, Challenge, Submission, DiagnosticResult, AnalyticsOverview.
+- Update `pubspec.yaml`: set app name to `devtrellis`, update description, set SDK constraint to latest stable Flutter 3.x (not beta).
+- Add dependencies: `http`, `flutter_secure_storage`, `provider` (or `riverpod`), `go_router`.
+- Create `mobile/lib/core/api/api_client.dart`: base URL config, auth header injection, 401 → silent refresh → retry once → redirect to login, structured error parsing.
+- Create `mobile/lib/core/auth/auth_provider.dart`: holds auth state, exposes `login`, `logout`, `refresh`.
+- Create `mobile/lib/core/models/`: Dart model classes for `Profile`, `LearningPath`, `Challenge`, `Submission` (with `diagnosticStatus`, `challengeStatus`, `diagnostic.diagnosticLimitation`), `DiagnosticResult`, `AnalyticsOverview` (with `skillProgress` list using `estimatedProgress` and `label`).
+- `ApiClient` is the only class that makes HTTP calls. All other code calls `ApiClient`.
 
-**Definition of done:** `flutter pub get` succeeds; `ApiClient` compiles; widget test for `ApiClient` passes.
+**Definition of done:** `flutter pub get` succeeds with stable SDK; `ApiClient` and all model classes compile; widget test for model parsing passes.
 
 ---
 
@@ -353,13 +364,16 @@ Tasks are ordered for execution. Each task has a clear definition of done. Do no
 **Priority:** High  
 **Depends on:** TASK-022
 
-- Home/dashboard screen: analytics overview.
+- Home/dashboard screen: analytics overview with `skillProgress` shown as "Estimated progress" bars and `label` text beneath each bar.
 - Learning paths screen: list with enrol button.
-- Challenge detail screen: view challenge + code text field + submit button.
-- Submission result screen: display diagnostic.
-- Diagnostic history screen: paginated list.
+- Challenge detail screen: view challenge with requirements, example inputs, expected outputs, hints + code text field + submit button.
+- Submission result screen: display `diagnosticStatus`, `diagnostic.explanation`, `diagnostic.suggestedFix`, and `diagnostic.diagnosticLimitation` as a clearly labelled disclaimer. Include a "Mark as Complete" button that calls PATCH `/submissions/:id/complete`.
+- Diagnostic history screen: paginated list showing `diagnosticStatus` for each entry.
 
-**Definition of done:** All essential mobile workflows complete end-to-end against the server.
+**Definition of done:**
+- All essential mobile workflows complete end-to-end against the running server.
+- `diagnosticLimitation` text is visible on the submission result screen.
+- "Mark as Complete" calls the endpoint and updates the UI; `clean` status alone does not trigger it automatically.
 
 ---
 
@@ -383,9 +397,12 @@ Tasks are ordered for execution. Each task has a clear definition of done. Do no
 
 - Integration tests for each API endpoint: success path, validation failure, auth failure, ownership failure.
 - Use a test Supabase project or mock the Supabase client.
+- **Every ownership-enforced endpoint must have a cross-user access test asserting a 403 response.** This is a security requirement (SEC-12), not optional.
+- Test the submission timeout path: mock the diagnostics engine to exceed 15 seconds; assert 201 with `diagnosticStatus = 'analysis_failed'`.
+- Test that `AI_PROVIDER=none` produces a valid diagnostic result on every analysis endpoint.
 - Test file: `server/tests/integration/`.
 
-**Definition of done:** All endpoints have at least one happy-path and one error-path integration test; `npm test` passes.
+**Definition of done:** All endpoints have happy-path, validation-failure, auth-failure, and cross-user 403 tests. `AI_PROVIDER` unset is covered. `npm test` passes.
 
 ---
 

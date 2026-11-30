@@ -3,6 +3,12 @@ devtrellis/
 ├── .kiro/
 │   ├── specs/
 │   │   └── devtrellis/
+│   │       ├── requirements.md
+│   │       ├── architecture.md
+│   │       ├── database-schema.md
+│   │       ├── api-contracts.md
+│   │       └── tasks.md
+│   │
 │   └── steering/
 │       ├── product.md
 │       ├── architecture.md
