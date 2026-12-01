@@ -20,7 +20,7 @@ const updateProfileSchema = z.object({
   skillLevel: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
   preferredLanguages: z.array(z.string().trim().min(1).max(40)).max(10).optional(),
   bio: z.string().max(500).optional(),
-  avatarUrl: z.string().url().nullable().optional(),
+  avatarUrl: z.string().url().refine((value) => new URL(value).protocol === 'https:', 'Avatar URL must use HTTPS').nullable().optional(),
 }).strict().refine((value) => Object.keys(value).length > 0, {
   message: 'At least one profile field must be provided',
 });
