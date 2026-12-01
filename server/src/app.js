@@ -102,6 +102,7 @@ function createApp() {
   // ------------------------------------------------------------------
   app.use('/api/v1', require('./modules/auth/router'));
   app.use('/api/v1', require('./modules/learning/router'));
+  app.use('/api/v1', require('./modules/challenges/router'));
 
   // ------------------------------------------------------------------
   // 404 handler for unmatched routes
