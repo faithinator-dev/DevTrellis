@@ -7,7 +7,7 @@
  * SQL files:
  *   - Exist and are non-empty
  *   - Contain the expected DDL statement counts
- *   - Use idempotency patterns (IF NOT EXISTS, ON CONFLICT)
+ *   - Use valid, repeatable idempotency patterns (DROP POLICY IF EXISTS, ON CONFLICT)
  *   - Have correct referential integrity in seed data (FK UUIDs match)
  *   - Contain no hardcoded secrets or credentials
  *   - Define all required tables, indexes, triggers, and policies
@@ -146,7 +146,7 @@ describe('002_rls_policies.sql', () => {
 
   it('should restrict all user-data policies to auth.uid() = user_id or auth.uid() = id', () => {
     // Every user-data policy must reference auth.uid()
-    const policyCount = countPattern(sql, 'CREATE POLICY IF NOT EXISTS');
+    const policyCount = countPattern(sql, 'CREATE POLICY ');
     const authUidCount = countPattern(sql, 'auth\\.uid\\(\\)');
     // Each of the 17 user-data policies uses auth.uid(); content policies use is_published
     assert.ok(authUidCount >= 17, `Expected at least 17 auth.uid() references, got ${authUidCount}`);
