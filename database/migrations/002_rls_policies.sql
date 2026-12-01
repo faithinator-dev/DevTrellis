@@ -1,27 +1,17 @@
 -- ============================================================
 -- DevTrellis — Migration 002: Row Level Security Policies
 -- ============================================================
--- Safe to re-run: uses IF NOT EXISTS on policies.
+-- Safe to re-run: existing policies are dropped and recreated.
+-- CREATE POLICY has no IF NOT EXISTS clause in PostgreSQL.
 -- Run after 001_initial_schema.sql.
 --
--- Purpose: Restrict direct database access so that each user
--- can only read and write their own rows.
---
--- The server uses the service-role key which bypasses RLS.
--- These policies are a defence-in-depth backstop for:
---   - Direct database connections
---   - Supabase client-side queries (anon / user-scoped key)
---   - Any future client SDK usage
---
--- Server-side ownership is enforced by filtering every query
--- with user_id = req.user.id (from the verified JWT).
--- RLS policies mirror that check at the database layer.
+-- The server uses the service-role key, which bypasses RLS.
+-- Server-side ownership is enforced using the verified req.user.id.
+-- These policies provide defence in depth for user-scoped clients.
+-- All policies are restricted to the authenticated database role.
 -- ============================================================
 
--- ============================================================
--- Enable RLS on all user-data tables
--- ============================================================
-
+-- Enable RLS on all application tables.
 ALTER TABLE profiles      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE enrolments    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE submissions   ENABLE ROW LEVEL SECURITY;
@@ -29,131 +19,115 @@ ALTER TABLE diagnostics   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE code_reviews  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE skill_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE progress      ENABLE ROW LEVEL SECURITY;
-
--- learning_paths and challenges are read-only public content (seeded by admin).
--- No user-specific data; RLS is not strictly required, but we enable it and
--- allow all authenticated users to read, to prevent unauthenticated access
--- via direct DB connections.
-
 ALTER TABLE learning_paths ENABLE ROW LEVEL SECURITY;
 ALTER TABLE challenges     ENABLE ROW LEVEL SECURITY;
 
--- ============================================================
--- learning_paths — public read for authenticated users
--- ============================================================
+-- Remove prior definitions so this migration can safely be re-applied.
+DROP POLICY IF EXISTS learning_paths_select ON learning_paths;
+DROP POLICY IF EXISTS challenges_select ON challenges;
+DROP POLICY IF EXISTS profiles_select ON profiles;
+DROP POLICY IF EXISTS profiles_update ON profiles;
+DROP POLICY IF EXISTS enrolments_select ON enrolments;
+DROP POLICY IF EXISTS enrolments_insert ON enrolments;
+DROP POLICY IF EXISTS enrolments_delete ON enrolments;
+DROP POLICY IF EXISTS submissions_select ON submissions;
+DROP POLICY IF EXISTS submissions_insert ON submissions;
+DROP POLICY IF EXISTS diagnostics_select ON diagnostics;
+DROP POLICY IF EXISTS diagnostics_insert ON diagnostics;
+DROP POLICY IF EXISTS code_reviews_select ON code_reviews;
+DROP POLICY IF EXISTS code_reviews_insert ON code_reviews;
+DROP POLICY IF EXISTS skill_records_select ON skill_records;
+DROP POLICY IF EXISTS skill_records_insert ON skill_records;
+DROP POLICY IF EXISTS skill_records_update ON skill_records;
+DROP POLICY IF EXISTS progress_select ON progress;
+DROP POLICY IF EXISTS progress_insert ON progress;
+DROP POLICY IF EXISTS progress_update ON progress;
 
-CREATE POLICY IF NOT EXISTS learning_paths_select
-  ON learning_paths FOR SELECT
+-- Published learning content is readable by signed-in users only.
+CREATE POLICY learning_paths_select
+  ON learning_paths FOR SELECT TO authenticated
   USING (is_published = TRUE);
 
--- ============================================================
--- challenges — public read for authenticated users
--- ============================================================
-
-CREATE POLICY IF NOT EXISTS challenges_select
-  ON challenges FOR SELECT
+CREATE POLICY challenges_select
+  ON challenges FOR SELECT TO authenticated
   USING (is_published = TRUE);
 
--- ============================================================
--- profiles — each user reads and updates only their own row
--- ============================================================
-
-CREATE POLICY IF NOT EXISTS profiles_select
-  ON profiles FOR SELECT
+-- Profiles: users can read and update only their own profile.
+CREATE POLICY profiles_select
+  ON profiles FOR SELECT TO authenticated
   USING (auth.uid() = id);
 
-CREATE POLICY IF NOT EXISTS profiles_update
-  ON profiles FOR UPDATE
-  USING (auth.uid() = id);
+CREATE POLICY profiles_update
+  ON profiles FOR UPDATE TO authenticated
+  USING (auth.uid() = id)
+  WITH CHECK (auth.uid() = id);
 
--- profiles INSERT is handled by the handle_new_user trigger
--- (SECURITY DEFINER function) — no INSERT policy needed for users.
-
--- ============================================================
--- enrolments — user owns their own enrolments
--- ============================================================
-
-CREATE POLICY IF NOT EXISTS enrolments_select
-  ON enrolments FOR SELECT
+-- Profile INSERT is handled by the handle_new_user trigger.
+-- Enrolments: users own their own enrolment records.
+CREATE POLICY enrolments_select
+  ON enrolments FOR SELECT TO authenticated
   USING (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS enrolments_insert
-  ON enrolments FOR INSERT
+CREATE POLICY enrolments_insert
+  ON enrolments FOR INSERT TO authenticated
   WITH CHECK (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS enrolments_delete
-  ON enrolments FOR DELETE
+CREATE POLICY enrolments_delete
+  ON enrolments FOR DELETE TO authenticated
   USING (auth.uid() = user_id);
 
--- ============================================================
--- submissions — user owns their own submissions
--- ============================================================
-
-CREATE POLICY IF NOT EXISTS submissions_select
-  ON submissions FOR SELECT
+-- Submissions: users can read and create only their own submissions.
+CREATE POLICY submissions_select
+  ON submissions FOR SELECT TO authenticated
   USING (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS submissions_insert
-  ON submissions FOR INSERT
+CREATE POLICY submissions_insert
+  ON submissions FOR INSERT TO authenticated
   WITH CHECK (auth.uid() = user_id);
 
--- Updates (e.g. marking a challenge complete) are routed through
--- the server with service-role key; no direct user UPDATE policy needed.
-
--- ============================================================
--- diagnostics — user owns their own diagnostics
--- ============================================================
-
-CREATE POLICY IF NOT EXISTS diagnostics_select
-  ON diagnostics FOR SELECT
+-- Updates are performed by the trusted server using its service-role key.
+-- Diagnostics: users can read and create only their own diagnostic records.
+CREATE POLICY diagnostics_select
+  ON diagnostics FOR SELECT TO authenticated
   USING (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS diagnostics_insert
-  ON diagnostics FOR INSERT
+CREATE POLICY diagnostics_insert
+  ON diagnostics FOR INSERT TO authenticated
   WITH CHECK (auth.uid() = user_id);
 
--- ============================================================
--- code_reviews — user owns their own reviews
--- ============================================================
-
-CREATE POLICY IF NOT EXISTS code_reviews_select
-  ON code_reviews FOR SELECT
+-- Code reviews: users can read and create only their own review records.
+CREATE POLICY code_reviews_select
+  ON code_reviews FOR SELECT TO authenticated
   USING (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS code_reviews_insert
-  ON code_reviews FOR INSERT
+CREATE POLICY code_reviews_insert
+  ON code_reviews FOR INSERT TO authenticated
   WITH CHECK (auth.uid() = user_id);
 
--- ============================================================
--- skill_records — user owns their own skill records
--- ============================================================
-
-CREATE POLICY IF NOT EXISTS skill_records_select
-  ON skill_records FOR SELECT
+-- Skill records: users can read, create and update only their own records.
+CREATE POLICY skill_records_select
+  ON skill_records FOR SELECT TO authenticated
   USING (auth.uid() = user_id);
 
--- INSERT is performed by the server (service-role) after analysis.
--- A user-scoped INSERT policy is included for completeness.
-CREATE POLICY IF NOT EXISTS skill_records_insert
-  ON skill_records FOR INSERT
+CREATE POLICY skill_records_insert
+  ON skill_records FOR INSERT TO authenticated
   WITH CHECK (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS skill_records_update
-  ON skill_records FOR UPDATE
-  USING (auth.uid() = user_id);
-
--- ============================================================
--- progress — user owns their own progress records
--- ============================================================
-
-CREATE POLICY IF NOT EXISTS progress_select
-  ON progress FOR SELECT
-  USING (auth.uid() = user_id);
-
-CREATE POLICY IF NOT EXISTS progress_insert
-  ON progress FOR INSERT
+CREATE POLICY skill_records_update
+  ON skill_records FOR UPDATE TO authenticated
+  USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS progress_update
-  ON progress FOR UPDATE
+-- Progress: users can read, create and update only their own records.
+CREATE POLICY progress_select
+  ON progress FOR SELECT TO authenticated
   USING (auth.uid() = user_id);
+
+CREATE POLICY progress_insert
+  ON progress FOR INSERT TO authenticated
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY progress_update
+  ON progress FOR UPDATE TO authenticated
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
