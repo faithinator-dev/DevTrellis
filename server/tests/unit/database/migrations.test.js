@@ -133,9 +133,28 @@ describe('002_rls_policies.sql', () => {
     assert.equal(count, 9, `Expected 9 ENABLE ROW LEVEL SECURITY statements, got ${count}`);
   });
 
-  it('should define 19 policies using IF NOT EXISTS', () => {
-    const count = countPattern(sql, 'CREATE POLICY IF NOT EXISTS');
+  it('should define 19 policies using valid PostgreSQL CREATE POLICY syntax', () => {
+    const count = countPattern(sql, '\\nCREATE POLICY ');
     assert.equal(count, 19, `Expected 19 policies, got ${count}`);
+    assert.doesNotMatch(sql, /CREATE POLICY IF NOT EXISTS/i, 'PostgreSQL does not support IF NOT EXISTS for CREATE POLICY');
+  });
+
+  it('should make policy recreation safe and repeatable', () => {
+    const count = countPattern(sql, 'DROP POLICY IF EXISTS');
+    assert.equal(count, 19, `Expected 19 DROP POLICY IF EXISTS statements, got ${count}`);
+  });
+
+  it('should scope every policy to authenticated users', () => {
+    const count = countPattern(sql, 'TO authenticated');
+    assert.equal(count, 19, `Expected 19 authenticated-only policies, got ${count}`);
+  });
+
+  it('should prevent ownership reassignment in every UPDATE policy', () => {
+    for (const policy of ['profiles_update', 'skill_records_update', 'progress_update']) {
+      const block = sql.split(`CREATE POLICY ${policy}`)[1]?.split(';')[0] || '';
+      assert.match(block, /USING \\(auth\\.uid\\(\\) = (?:id|user_id)\\)/);
+      assert.match(block, /WITH CHECK \\(auth\\.uid\\(\\) = (?:id|user_id)\\)/);
+    }
   });
 
   it('should define select, insert, and delete policies for enrolments', () => {
