@@ -75,3 +75,11 @@ test('invalid input returns analysis_failed without throwing', async () => {
   assert.equal(result.diagnostic_status, 'analysis_failed');
   assert.ok(result.diagnosticLimitation);
 });
+
+test('unexpected pipeline exception returns analysis_failed without throwing', async () => {
+  const brokenRules = new Proxy({}, { get() { throw new Error('injected internal failure'); } });
+  const result = await createDiagnosticsEngine({ rulesByLanguage: brokenRules }).analyze({ language: 'javascript', code: 'const x = 1;' });
+  assert.equal(result.diagnostic_status, 'analysis_failed');
+  assert.equal(result.matched_rules.length, 0);
+  assert.ok(result.diagnosticLimitation);
+});
