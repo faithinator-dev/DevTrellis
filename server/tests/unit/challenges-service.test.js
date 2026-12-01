@@ -40,9 +40,12 @@ function makeClient({ challenges = [challenge], progress = [], challengeError = 
         },
         then(resolve, reject) {
           calls.push({ table, query: this });
-          const data = table === 'challenges' ? challenges : progress;
+          const allRows = table === 'challenges' ? challenges : progress;
           const error = table === 'challenges' ? challengeError : progressError;
-          return Promise.resolve({ data, error, count: data.length }).then(resolve, reject);
+          const data = table === 'challenges' && this.rangeBy
+            ? allRows.slice(this.rangeBy[0], this.rangeBy[1] + 1)
+            : allRows;
+          return Promise.resolve({ data, error, count: allRows.length }).then(resolve, reject);
         },
       };
       return query;
@@ -88,6 +91,17 @@ test('listChallenges applies filters, pagination and hasNext metadata', async ()
   assert.ok(query.filters.some(([key, value]) => key === 'learning_path_id' && value === 'path-1'));
   assert.ok(query.filters.some(([key, value]) => key === 'difficulty' && value === 'beginner'));
   assert.ok(query.filters.some(([key, value]) => key === 'technology' && value === 'javascript'));
+  assert.equal(result.data.length, 1);
+  assert.equal(result.meta.total, 2);
+  assert.equal(result.meta.hasNext, false);
+});
+
+test('listChallenges reports a next page when additional rows remain', async () => {
+  const { client } = makeClient({ challenges: [challenge, { ...challenge, id: 'challenge-2' }] });
+  const service = createChallengesService(client);
+  const result = await service.listChallenges('user-1', { page: 1, limit: 1 });
+
+  assert.equal(result.data.length, 1);
   assert.equal(result.meta.hasNext, true);
 });
 
