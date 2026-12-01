@@ -63,6 +63,11 @@ function createAuthService(client) {
 
     const user = data?.user;
     if (!user?.id) throw dependencyError('Supabase did not return a registered user.');
+    // Supabase may return an obfuscated user with no identities for an
+    // already-registered email when email confirmation is enabled.
+    if (Array.isArray(user.identities) && user.identities.length === 0) {
+      throw new ConflictError('An account with this email already exists.');
+    }
 
     // Migration 001 creates this row through an auth.users trigger. The
     // idempotent upsert is a fallback for projects where the trigger was
@@ -88,8 +93,8 @@ function createAuthService(client) {
   async function login({ email, password }) {
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error) {
-      if (error.code === 'invalid_credentials' || error.status === 400
-          || error.status === 401) {
+      if (error.code === 'invalid_credentials' || error.code === 'email_not_confirmed'
+          || error.status === 400 || error.status === 401) {
         throw new UnauthorizedError('Invalid email or password.');
       }
       throw dependencyError('Unable to sign in right now.');
