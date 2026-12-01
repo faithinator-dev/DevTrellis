@@ -193,7 +193,7 @@ function createSubmissionService({
       user_id: userId,
       challenge_id: input.challengeId,
       diagnostic_status: diagnosticStatus,
-      completion_status: 'needs_improvement',
+      // Omit completion_status on conflict so a previously explicit completion is preserved.
       best_submission_id: created.id,
     }, { onConflict: 'user_id,challenge_id' });
     if (progressError) throw dependencyError('Submission was saved but progress could not be updated.');
@@ -201,7 +201,8 @@ function createSubmissionService({
     // A skill-service failure must not discard the already persisted submission.
     let skillUpdate = null;
     try {
-      skillUpdate = await skills.updateScore(userId, challenge.technology || input.language, diagnosticStatus);
+      const score = typeof skills.resultScore === 'function' ? skills.resultScore(diagnosticStatus) : diagnosticStatus;
+      skillUpdate = await skills.updateScore(userId, challenge.technology || input.language, score);
     } catch {
       skillUpdate = null;
     }
