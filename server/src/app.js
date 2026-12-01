@@ -100,7 +100,7 @@ function createApp() {
   // ------------------------------------------------------------------
   // API routes — will be mounted here as modules are built
   // ------------------------------------------------------------------
-  // app.use('/api/v1', require('./routes/api'));   ← added in TASK-005+
+  app.use('/api/v1', require('./modules/auth/router'));
 
   // ------------------------------------------------------------------
   // 404 handler for unmatched routes
