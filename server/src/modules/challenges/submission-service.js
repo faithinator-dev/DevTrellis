@@ -250,7 +250,7 @@ function createSubmissionService({
 
   async function markComplete(userId, submissionId) {
     const { data: row, error } = await client.from('submissions')
-      .select('id, user_id, challenge_id, challenge_status')
+      .select('id, user_id, challenge_id, challenge_status, diagnostic_status')
       .eq('id', submissionId)
       .maybeSingle();
     if (error) throw dependencyError('Unable to retrieve this submission right now.');
@@ -269,6 +269,7 @@ function createSubmissionService({
       user_id: userId,
       challenge_id: row.challenge_id,
       completion_status: 'completed',
+      diagnostic_status: row.diagnostic_status,
       best_submission_id: submissionId,
       completed_at: new Date().toISOString(),
     }, { onConflict: 'user_id,challenge_id' });
