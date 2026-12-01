@@ -126,7 +126,9 @@ function createDiagnosticsEngine(options = {}) {
 
       // Stage 1 — pure pattern matching against supplied text.
       const language = normalizeLanguage(input.language);
-      const rules = [...generic, ...(rulesByLanguage[language] || [])];
+      // Language-specific rules take precedence over generic rules when severity ties.
+      // Stable sort preserves this order while still ranking higher severities first.
+      const rules = [...(rulesByLanguage[language] || []), ...generic];
       const ruleResult = buildRuleResult(input, rules);
 
       // Stage 2 — parse stack frames without evaluating source.
