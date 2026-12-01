@@ -152,8 +152,9 @@ describe('002_rls_policies.sql', () => {
   it('should prevent ownership reassignment in every UPDATE policy', () => {
     for (const policy of ['profiles_update', 'skill_records_update', 'progress_update']) {
       const block = sql.split(`CREATE POLICY ${policy}`)[1]?.split(';')[0] || '';
-      assert.match(block, /USING \\(auth\\.uid\\(\\) = (?:id|user_id)\\)/);
-      assert.match(block, /WITH CHECK \\(auth\\.uid\\(\\) = (?:id|user_id)\\)/);
+      const ownerColumn = policy === 'profiles_update' ? 'id' : 'user_id';
+      assert.ok(block.includes(`USING (auth.uid() = ${ownerColumn})`));
+      assert.ok(block.includes(`WITH CHECK (auth.uid() = ${ownerColumn})`));
     }
   });
 
