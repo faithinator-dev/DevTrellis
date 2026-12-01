@@ -1,358 +1,144 @@
 # DevTrellis
 
-### Product Requirements Document (PRD) — Version 1.0
+**Learn by building. Grow by understanding.**
 
-**Product tagline:** Learn by building. Grow by understanding.
-
-**Hackathon:** Kiroween 2026  
-**Category:** Frankenstein  
-**Product type:** AI-assisted developer learning and debugging platform  
-**Primary audience:** Beginner and intermediate software developers  
-**Secondary audience:** Students, coding bootcamp learners and self-taught developers
+DevTrellis is an AI-assisted developer learning and debugging platform built for Kiroween 2026. It connects learning paths, coding challenges, static code diagnostics and growth analytics into one continuous feedback loop.
 
 ---
 
-## 1. Product Vision
+## Repository layout
 
-DevTrellis is a developer learning and debugging workspace that connects practical coding exercises, code analysis, error investigation and personalized learning recommendations.
+```
+devtrellis/
+├── server/          Node.js / Express backend (REST API + EJS web interface)
+├── mobile/          Flutter companion app (Android / iOS)
+├── database/        PostgreSQL migration SQL files
+├── docs/            Architecture decisions, API reference, deployment guide
+└── .kiro/           Kiro specs and steering files (required for submission)
+```
 
-Instead of treating learning and debugging as separate activities, DevTrellis creates a continuous development feedback loop.
+---
 
-The system learns from a developer's submitted challenges, identified mistakes and progress to recommend relevant exercises and improvement opportunities.
+## Prerequisites
 
-## 2. Problem Statement
+| Tool | Required version |
+|------|-----------------|
+| Node.js | 24.x |
+| npm | 11.x |
+| Flutter | 3.x (stable or beta matching environment) |
+| Dart | 3.x |
+| Git | 2.x |
 
-Developers frequently experience two connected challenges:
+A [Supabase](https://supabase.com) project is required for the database and authentication. The free tier is sufficient.
 
-1. They consume programming tutorials without enough practical application.
-2. They struggle to understand, investigate and resolve programming errors.
+---
 
-Existing learning platforms and debugging tools often operate independently.
+## Local development setup
 
-DevTrellis connects these experiences into one structured workflow.
+### 1 — Clone the repository
 
-## 3. Core Product Workflow
+```bash
+git clone <repo-url>
+cd devtrellis
+```
 
-1. A developer creates an account.
-2. The developer selects programming interests and skill level.
-3. DevTrellis recommends a learning path.
-4. The developer completes a practical coding challenge.
-5. The developer submits code or an error report.
-6. The analysis engine identifies potential issues.
-7. The developer receives explanations and improvement recommendations.
-8. The system records progress and recommends the next exercise.
+### 2 — Configure the server environment
 
-## 4. Core Modules
+```bash
+cp server/.env.example server/.env
+```
 
-### A. Learning Engine
+Edit `server/.env` and fill in every value. See the comments in `.env.example` for guidance.
 
-- Technology-based learning paths.
-- Beginner, intermediate and advanced levels.
-- Learning objectives.
-- Structured lessons.
-- Challenge recommendations.
+### 3 — Run database migrations
 
-### B. Challenge Studio
+Apply the SQL files in `database/migrations/` to your Supabase project in order. See [`docs/database-setup.md`](docs/database-setup.md) for step-by-step instructions.
 
-- Coding challenges.
-- Requirements and acceptance criteria.
-- Example inputs and expected outputs.
-- Code submission.
-- Submission history.
+### 4 — Start the backend server
 
-### C. Debugging Workspace
+```bash
+cd server
+npm install
+npm run dev
+```
 
-- Code snippet submission.
-- Error message and stack trace input.
-- Error classification.
-- Potential root-cause explanations.
-- Suggested debugging steps.
-- Corrective examples.
+The server starts on `http://localhost:3000` by default. Confirm it is running:
 
-### D. Code Review Assistant
+```bash
+curl http://localhost:3000/health
+# → { "status": "ok", "timestamp": "..." }
+```
 
-- Readability analysis.
-- Common code-pattern detection.
-- Potential maintainability issues.
-- Security warnings for known unsafe patterns.
-- Improvement suggestions.
+### 5 — Run server tests
 
-### E. Developer Growth Analytics
+```bash
+cd server
+npm test
+```
 
-- Completed challenges.
-- Learning progress.
-- Skill history.
-- Repeated error categories.
-- Recommended next steps.
+### 6 — Start the Flutter app
 
-## 5. Primary Differentiator
+```bash
+cd mobile
+flutter pub get
+flutter run
+```
 
-### Learning-to-Debugging Feedback Loop
+Target a connected device or emulator. The app connects to the server URL configured in `mobile/lib/core/api/api_client.dart`.
 
-DevTrellis uses a developer's challenge history and diagnostic results to identify recurring knowledge gaps.
+---
 
-Example:
+## Environment variables
 
-A developer repeatedly struggles with JavaScript asynchronous programming.
+All required variables are documented in [`server/.env.example`](server/.env.example).
 
-DevTrellis:
+**Never commit a `.env` file containing real credentials.** The `.gitignore` excludes `.env` and all variants except `.env.example`.
 
-1. Identifies recurring asynchronous programming errors.
-2. Records the associated skill gap.
-3. Recommends a targeted learning exercise.
-4. Evaluates the next submission.
-5. Tracks whether the developer improves.
+---
 
-The platform focuses on measurable learning improvement rather than simply generating answers.
+## Useful commands
 
-## 6. MVP Scope
+| Command | Purpose |
+|---------|---------|
+| `npm run dev` | Start server with nodemon (auto-reload) |
+| `npm start` | Start server without nodemon |
+| `npm test` | Run all server tests |
+| `flutter pub get` | Install Flutter dependencies |
+| `flutter run` | Run Flutter app on connected device |
+| `flutter test` | Run Flutter widget tests |
+| `flutter analyze` | Run Dart static analysis |
 
-### Must-have
+---
 
-- Registration and login.
-- Developer profile.
-- Learning path selection.
-- Challenge library.
-- Challenge submission.
-- Debugging workspace.
-- Rule-based code diagnostics.
-- Optional AI-assisted explanations.
-- Developer dashboard.
-- Progress tracking.
-- Responsive web interface.
-- Flutter companion interface.
-
-### Should-have
+## Documentation
 
-- Personalized challenge recommendations.
-- Code review feedback.
-- Diagnostic history.
-- Skill progression visualization.
-
-### Future features
-
-- GitHub repository analysis.
-- Pull request review.
-- Collaborative learning.
-- Advanced code execution sandbox.
-- Additional programming languages.
-- Team workspaces.
-- Voice-based debugging.
-
-## 7. Technical Architecture
+| Document | Location |
+|----------|----------|
+| Product Requirements | [`docs/PRD.md`](docs/PRD.md) |
+| Architecture Design | [`.kiro/specs/devtrellis/architecture.md`](.kiro/specs/devtrellis/architecture.md) |
+| Database Schema | [`.kiro/specs/devtrellis/database-schema.md`](.kiro/specs/devtrellis/database-schema.md) |
+| API Contracts | [`.kiro/specs/devtrellis/api-contracts.md`](.kiro/specs/devtrellis/api-contracts.md) |
+| Database Setup | [`docs/database-setup.md`](docs/database-setup.md) |
+| Deployment Guide | [`docs/deployment.md`](docs/deployment.md) |
 
-### Web client
-
-- HTML5
-- CSS3
-- JavaScript
-- EJS
-- Responsive design
+---
 
-### Mobile client
+## Security notes
 
-- Flutter
-- Dart
-- Shared backend API
-
-### Backend
-
-- Node.js
-- Express.js
-- REST API
-- Modular monolith architecture
-
-### Database
-
-- Supabase PostgreSQL
-- Supabase Authentication
-- Row Level Security
-
-### AI
-
-- Provider-independent AI service.
-- Optional external AI provider.
-- Rule-based fallback.
-- Server-side API key management.
-
-### Testing
-
-- Node.js built-in test runner.
-- API integration tests.
-- Flutter widget tests.
-- Manual responsive testing.
-
-## 8. Initial Database Design
+- The Supabase service-role key (`SUPABASE_SERVICE_ROLE_KEY`) is used server-side only. It must never be sent to any client.
+- Submitted source code is never executed on the server. Static text analysis only.
+- All user-owned resources are protected by server-side ownership checks and Supabase Row Level Security.
 
-### profiles
-
-- id
-- username
-- display_name
-- skill_level
-- preferred_languages
-- created_at
+---
 
-### learning_paths
+## Hackathon
 
-- id
-- title
-- description
-- technology
-- difficulty
+**Event:** Kiroween 2026  
+**Category:** Frankenstein  
+**Requirement:** Public repository with `.kiro/` directory included.
 
-### challenges
+---
 
-- id
-- learning_path_id
-- title
-- description
-- difficulty
-- requirements
-- expected_output
+## License
 
-### submissions
-
-- id
-- user_id
-- challenge_id
-- source_code
-- status
-- created_at
-
-### diagnostics
-
-- id
-- user_id
-- submission_id
-- error_category
-- explanation
-- suggested_fix
-- created_at
-
-### skill_records
-
-- id
-- user_id
-- skill_name
-- proficiency_score
-- updated_at
-
-### progress
-
-- id
-- user_id
-- challenge_id
-- completion_status
-- completed_at
-
-Use UUID primary keys, foreign-key constraints, timestamps and appropriate indexes.
-
-## 9. Security Requirements
-
-- Validate all API input.
-- Authenticate protected routes.
-- Authorize access at resource level.
-- Apply Supabase Row Level Security.
-- Never expose secret keys in frontend code.
-- Use secure environment configuration.
-- Apply rate limiting.
-- Sanitize rendered user content.
-- Restrict file uploads by size and type.
-- Never execute untrusted submitted code on the application server.
-
-## 10. Reliability and Performance
-
-- Centralized error handling.
-- Structured application logs.
-- Pagination for historical submissions.
-- Database query optimization.
-- Graceful AI provider failure.
-- Deterministic fallback diagnostics.
-- Clear loading, empty and error states.
-- Responsive mobile experience.
-
-## 11. API Design
-
-Initial REST endpoints:
-
-### Authentication/Profile
-
-- GET /api/v1/profile
-- PATCH /api/v1/profile
-
-### Learning
-
-- GET /api/v1/learning-paths
-- GET /api/v1/challenges
-- GET /api/v1/challenges/:id
-
-### Submissions
-
-- POST /api/v1/submissions
-- GET /api/v1/submissions
-- GET /api/v1/submissions/:id
-
-### Debugging
-
-- POST /api/v1/diagnostics/analyze
-- GET /api/v1/diagnostics/history
-
-### Progress
-
-- GET /api/v1/progress
-- GET /api/v1/analytics/overview
-
-All protected endpoints must verify authentication and ownership.
-
-## 12. Design System
-
-- Dark-first interface.
-- Deep charcoal backgrounds.
-- Electric violet primary accent.
-- Cyan secondary accent.
-- Inter typography.
-- Consistent spacing scale.
-- Reusable components.
-- Accessible contrast.
-- Keyboard accessibility.
-- Mobile-first responsive layouts.
-
-Primary navigation:
-
-1. Overview
-2. Learning Paths
-3. Challenge Studio
-4. Debugging Workspace
-5. Code Reviews
-6. My Progress
-7. Settings
-
-## 13. Hackathon Success Criteria
-
-The final submission must demonstrate:
-
-1. A functioning end-to-end learning workflow.
-2. A functioning debugging workflow.
-3. Meaningful integration of multiple technologies.
-4. Shared backend functionality across web and Flutter.
-5. A polished user experience.
-6. Meaningful use of Kiro.
-7. Public GitHub source code with the .kiro directory.
-8. A deployed application and public demonstration video.
-
-## 14. Scope Control
-
-The web application is the primary experience.
-
-Flutter is a companion client that consumes the same REST API and supports the essential mobile workflows.
-
-Do not build separate backend systems for web and mobile.
-
-Do not execute untrusted code in the initial release.
-
-Do not make external AI services mandatory.
-
-Do not introduce microservices during the MVP.
-
-**Definition of Done:** A developer can register, choose a learning path, complete a challenge, submit code, receive diagnostics, view recommendations and track progress from the web application, with essential workflows available through the Flutter client.
+MIT — see [`LICENSE`](LICENSE).
