@@ -7,7 +7,7 @@
  * SQL files:
  *   - Exist and are non-empty
  *   - Contain the expected DDL statement counts
- *   - Use idempotency patterns (IF NOT EXISTS, ON CONFLICT)
+ *   - Use valid, repeatable idempotency patterns (DROP POLICY IF EXISTS, ON CONFLICT)
  *   - Have correct referential integrity in seed data (FK UUIDs match)
  *   - Contain no hardcoded secrets or credentials
  *   - Define all required tables, indexes, triggers, and policies
@@ -133,9 +133,29 @@ describe('002_rls_policies.sql', () => {
     assert.equal(count, 9, `Expected 9 ENABLE ROW LEVEL SECURITY statements, got ${count}`);
   });
 
-  it('should define 19 policies using IF NOT EXISTS', () => {
-    const count = countPattern(sql, 'CREATE POLICY IF NOT EXISTS');
+  it('should define 19 policies using valid PostgreSQL CREATE POLICY syntax', () => {
+    const count = countPattern(sql, '\\nCREATE POLICY ');
     assert.equal(count, 19, `Expected 19 policies, got ${count}`);
+    assert.doesNotMatch(sql, /CREATE POLICY IF NOT EXISTS/i, 'PostgreSQL does not support IF NOT EXISTS for CREATE POLICY');
+  });
+
+  it('should make policy recreation safe and repeatable', () => {
+    const count = countPattern(sql, 'DROP POLICY IF EXISTS');
+    assert.equal(count, 19, `Expected 19 DROP POLICY IF EXISTS statements, got ${count}`);
+  });
+
+  it('should scope every policy to authenticated users', () => {
+    const count = countPattern(sql, 'TO authenticated');
+    assert.equal(count, 19, `Expected 19 authenticated-only policies, got ${count}`);
+  });
+
+  it('should prevent ownership reassignment in every UPDATE policy', () => {
+    for (const policy of ['profiles_update', 'skill_records_update', 'progress_update']) {
+      const block = sql.split(`CREATE POLICY ${policy}`)[1]?.split(';')[0] || '';
+      const ownerColumn = policy === 'profiles_update' ? 'id' : 'user_id';
+      assert.ok(block.includes(`USING (auth.uid() = ${ownerColumn})`));
+      assert.ok(block.includes(`WITH CHECK (auth.uid() = ${ownerColumn})`));
+    }
   });
 
   it('should define select, insert, and delete policies for enrolments', () => {
@@ -146,7 +166,7 @@ describe('002_rls_policies.sql', () => {
 
   it('should restrict all user-data policies to auth.uid() = user_id or auth.uid() = id', () => {
     // Every user-data policy must reference auth.uid()
-    const policyCount = countPattern(sql, 'CREATE POLICY IF NOT EXISTS');
+    const policyCount = countPattern(sql, '\\nCREATE POLICY ');
     const authUidCount = countPattern(sql, 'auth\\.uid\\(\\)');
     // Each of the 17 user-data policies uses auth.uid(); content policies use is_published
     assert.ok(authUidCount >= 17, `Expected at least 17 auth.uid() references, got ${authUidCount}`);
