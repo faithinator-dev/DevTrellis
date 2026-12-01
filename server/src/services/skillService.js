@@ -12,9 +12,12 @@ function resultScore(diagnosticStatus) {
 function createSkillService(client) {
   if (typeof client?.from !== 'function') throw new TypeError('A Supabase client is required');
 
-  async function updateScore(userId, skillName, diagnosticStatus) {
+  async function updateScore(userId, skillName, result) {
     const normalizedSkill = String(skillName || 'unknown').trim().toLowerCase();
-    const score = resultScore(diagnosticStatus);
+    const score = typeof result === 'number' ? result : resultScore(result);
+    if (!Number.isFinite(score) || score < 0 || score > 1) {
+      throw new TypeError('resultScore must be a number between 0 and 1 or a diagnostic status');
+    }
 
     const { data: existing, error: readError } = await client.from('skill_records')
       .select('proficiency_score, sample_count')
