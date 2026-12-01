@@ -22,6 +22,7 @@ Migrations live in `database/migrations/` and must be applied **in order**:
 | `002_rls_policies.sql` | Row Level Security — enable and create policies |
 | `003_seed_learning_paths.sql` | Three initial learning paths (JavaScript × 2, Python × 1) |
 | `004_seed_challenges.sql` | Five challenges per learning path (15 total) |
+| `005_progress_diagnostic_status.sql` | Adds the latest diagnostic outcome to each user's challenge progress |
 
 All files are **idempotent** — safe to run more than once:
 - Tables use `CREATE TABLE IF NOT EXISTS`
@@ -39,7 +40,7 @@ All files are **idempotent** — safe to run more than once:
 2. Go to **SQL Editor** (left sidebar).
 3. Click **New query**.
 4. Paste the contents of `001_initial_schema.sql` and click **Run**.
-5. Repeat for `002_rls_policies.sql`, `003_seed_learning_paths.sql`, `004_seed_challenges.sql`.
+5. Repeat for `002_rls_policies.sql`, `003_seed_learning_paths.sql`, `004_seed_challenges.sql`, and `005_progress_diagnostic_status.sql`.
 6. Confirm in **Table Editor** that all tables are visible.
 
 ---
@@ -57,6 +58,7 @@ supabase db execute --file database/migrations/001_initial_schema.sql
 supabase db execute --file database/migrations/002_rls_policies.sql
 supabase db execute --file database/migrations/003_seed_learning_paths.sql
 supabase db execute --file database/migrations/004_seed_challenges.sql
+supabase db execute --file database/migrations/005_progress_diagnostic_status.sql
 ```
 
 ---
@@ -73,13 +75,14 @@ psql "$DATABASE_URL" -f database/migrations/001_initial_schema.sql
 psql "$DATABASE_URL" -f database/migrations/002_rls_policies.sql
 psql "$DATABASE_URL" -f database/migrations/003_seed_learning_paths.sql
 psql "$DATABASE_URL" -f database/migrations/004_seed_challenges.sql
+psql "$DATABASE_URL" -f database/migrations/005_progress_diagnostic_status.sql
 ```
 
 ---
 
 ## Verifying the migration
 
-After running all four files, confirm:
+After running all five files, confirm:
 
 ```sql
 -- Should list all 9 application tables
@@ -152,6 +155,6 @@ DROP FUNCTION IF EXISTS set_updated_at() CASCADE;
 DROP FUNCTION IF EXISTS handle_new_user() CASCADE;
 ```
 
-3. Re-apply all four migration files in order.
+3. Re-apply all five migration files in order.
 
 **Never run a database reset against a production project.**
