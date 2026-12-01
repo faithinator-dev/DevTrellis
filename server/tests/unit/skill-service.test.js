@@ -56,6 +56,12 @@ test('analysis failure is neutral and does not penalize an existing baseline', a
   assert.equal(result.sampleCount, 4);
 });
 
+test('skill service accepts the numeric resultScore contract', async () => {
+  const { client } = makeClient({ proficiency_score: 0.5, sample_count: 0 });
+  const result = await createSkillService(client).updateScore('user-1', 'javascript', 1);
+  assert.equal(result.estimatedProgress, 0.6);
+});
+
 test('existing score applies the 0.8/0.2 exponential moving average', async () => {
   const { client } = makeClient({ proficiency_score: 0.75, sample_count: 2 });
   const service = createSkillService(client);
