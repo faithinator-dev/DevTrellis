@@ -15,5 +15,9 @@ router.get('/reset-password', (_req, res) => renderPage('pages/reset-password', 
 router.get('/auth/callback', (_req, res) => renderPage('pages/auth-callback', 'Signing in — DevTrellis', res));
 router.get('/dashboard', (_req, res) => renderPage('pages/dashboard', 'Dashboard — DevTrellis', res));
 router.get('/profile', (_req, res) => renderPage('pages/profile', 'Your profile — DevTrellis', res));
+router.get('/learning-paths', (_req, res) => renderPage('pages/learning-paths', 'Learning paths — DevTrellis', res));
+router.get('/learning-paths/:id', (_req, res) => renderPage('pages/learning-path-detail', 'Learning path — DevTrellis', res));
+router.get('/challenges/:id', (_req, res) => renderPage('pages/challenge-detail', 'Challenge — DevTrellis', res));
+router.get('/submission-result', (_req, res) => renderPage('pages/submission-result', 'Submission result — DevTrellis', res));
 
 module.exports = router;
