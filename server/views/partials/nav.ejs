@@ -1,0 +1,24 @@
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-brand" href="/" aria-label="DevTrellis home">
+      <span class="site-brand__mark" aria-hidden="true">D</span>
+      <span>Dev<span class="text-brand">Trellis</span></span>
+    </a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="site-nav__link" href="/" aria-current="page">Home</a>
+      <a class="site-nav__link" href="/#features">Features</a>
+      <a class="site-nav__link" href="/#how-it-works">How it works</a>
+    </nav>
+
+    <div class="site-header__actions">
+      <% if (user) { %>
+        <span class="site-header__welcome">Hi, <%= user.displayName || user.email || 'Developer' %></span>
+        <a class="btn btn--secondary btn--sm" href="/dashboard">Dashboard</a>
+      <% } else { %>
+        <a class="btn btn--ghost btn--sm" href="/login">Log in</a>
+        <a class="btn btn--primary btn--sm" href="/register">Get started</a>
+      <% } %>
+    </div>
+  </div>
+</header>
