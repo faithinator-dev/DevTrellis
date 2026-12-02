@@ -120,7 +120,7 @@ describe('web layout', () => {
     const response = await get(server, '/api/v1/auth/config');
     assert.equal(response.status, 200);
     assert.match(response.body, /sb_publishable_test_key/);
-    assert.match(response.body, /http:\\/\\/localhost:3000/);
+    assert.ok(response.body.includes('http://localhost:3000'));
     assert.equal(response.body.includes('test-service-role-key-for-view-tests'), false);
   });
 
