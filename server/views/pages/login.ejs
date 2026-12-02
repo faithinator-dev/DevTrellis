@@ -6,6 +6,8 @@
       <h1 id="auth-title">Good to see you again.</h1>
       <p>Sign in to continue building your developer skills.</p>
     </div>
+    <button class="btn btn--secondary btn--lg btn--block auth-google" type="button" data-google-login><span aria-hidden="true">G</span> Continue with Google</button>
+    <div class="auth-divider"><span>or continue with email</span></div>
     <form class="auth-form" data-auth-form="login" novalidate>
       <div class="form-group">
         <label class="form-label" for="login-email">Email address</label>
@@ -13,7 +15,7 @@
         <span class="form-error" data-field-error="email"></span>
       </div>
       <div class="form-group">
-        <div class="auth-label-row"><label class="form-label" for="login-password">Password</label></div>
+        <div class="auth-label-row"><label class="form-label" for="login-password">Password</label><a class="auth-inline-link" href="/forgot-password">Forgot password?</a></div>
         <input class="form-control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
         <span class="form-error" data-field-error="password"></span>
       </div>
