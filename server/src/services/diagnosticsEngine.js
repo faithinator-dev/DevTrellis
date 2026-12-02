@@ -8,6 +8,7 @@ const genericRules = require('../modules/diagnostics/rules/generic');
 const javascriptRules = require('../modules/diagnostics/rules/javascript');
 const pythonRules = require('../modules/diagnostics/rules/python');
 const dartRules = require('../modules/diagnostics/rules/dart');
+const { createAIProvider } = require('./aiProvider');
 
 const DIAGNOSTIC_LIMITATION = 'This analysis detects known error patterns in the submitted text. It does not execute your code or verify that it produces correct results.';
 const SEVERITY_RANK = { critical: 4, error: 3, warning: 2, info: 1 };
@@ -86,7 +87,7 @@ function buildRuleResult(input, rules) {
 function createDiagnosticsEngine(options = {}) {
   const rulesByLanguage = options.rulesByLanguage || DEFAULT_RULES;
   const generic = options.genericRules || genericRules;
-  const aiProvider = options.aiProvider || null;
+  const aiProvider = options.aiProvider || createAIProvider();
   const aiTimeoutMs = Number.isFinite(options.aiTimeoutMs) ? options.aiTimeoutMs : 10000;
 
   async function enhanceWithAI(ruleResult, input) {
