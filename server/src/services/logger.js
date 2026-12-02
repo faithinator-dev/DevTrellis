@@ -13,7 +13,7 @@
  *   { ts, level, requestId, userId, msg, ctx }
  */
 
-const NODE_ENV = process.NODE_ENV || 'development';
+const NODE_ENV = process.env.NODE_ENV || 'development';
 
 // Log levels in ascending severity order
 const LEVELS = { debug: 0, info: 1, warn: 2, error: 3 };
