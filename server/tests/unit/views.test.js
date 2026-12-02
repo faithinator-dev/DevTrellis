@@ -145,7 +145,31 @@ describe('web layout', () => {
     }
   });
 
-  it('preserves the JSON 404 contract for unknown routes', async () => {
+
+  it('renders learning paths, challenge, and submission result pages with workflow assets', async () => {
+    const routes = [
+      ['/learning-paths', /data-learning-page="paths"/],
+      ['/learning-paths/11111111-1111-4111-8111-111111111111', /data-learning-page="path-detail"/],
+      ['/challenges/22222222-2222-4222-8222-222222222222', /data-learning-page="challenge"/],
+      ['/submission-result?submissionId=33333333-3333-4333-8333-333333333333', /data-learning-page="result"/],
+    ];
+    for (const [path, marker] of routes) {
+      const response = await get(server, path);
+      assert.equal(response.status, 200, 'Expected ' + path + ' to render');
+      assert.match(response.body, marker);
+      assert.match(response.body, /\/js\/learning.js/);
+      assert.match(response.body, /\/css\/learning.css/);
+    }
+    const script = await get(server, '/js/learning.js');
+    assert.equal(script.status, 200);
+    assert.match(script.body, /diagnosticLimitation/);
+    assert.match(script.body, /Mark as complete/);
+    assert.match(script.body, /api\/v1\/submissions/);
+    const styles = await get(server, '/css/learning.css');
+    assert.equal(styles.status, 200);
+    assert.match(styles.body, /@media \(max-width: 640px\)/);
+  });
+\n  it('preserves the JSON 404 contract for unknown routes', async () => {
     const response = await get(server, '/this-route-does-not-exist');
     assert.equal(response.status, 404);
     assert.match(response.headers['content-type'], /application\/json/);
