@@ -1,6 +1,5 @@
 'use strict';
 
-const supabase = require('../../config/supabase');
 const { AppError } = require('../../middleware/errorHandler');
 const { skillForCategory } = require('./categorySkillMap');
 
