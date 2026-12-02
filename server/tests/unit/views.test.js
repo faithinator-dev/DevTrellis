@@ -47,15 +47,24 @@ describe('web layout', () => {
     assert.match(response.body, /Skip to main content/);
     assert.match(response.body, /<main id="main-content"/);
     assert.match(response.body, /aria-label="Main navigation"/);
+    assert.match(response.body, /aria-controls="mobile-navigation"/);
+    assert.match(response.body, /aria-expanded="false"/);
+    assert.match(response.body, /role="dialog"/);
     assert.match(response.body, /DevTrellis — Grow as a developer/);
   });
 
-  it('serves the design system stylesheets', async () => {
+  it('serves the design system stylesheets and mobile navigation script', async () => {
     for (const asset of ['/css/tokens.css', '/css/base.css', '/css/components.css', '/css/layout.css']) {
       const response = await get(server, asset);
       assert.equal(response.status, 200, `Expected ${asset} to be served`);
       assert.match(response.headers['content-type'], /text\/css/);
     }
+
+    const script = await get(server, '/js/mobile-nav.js');
+    assert.equal(script.status, 200);
+    assert.match(script.headers['content-type'], /javascript/);
+    assert.match(script.body, /aria-expanded/);
+    assert.match(script.body, /Escape/);
   });
 
   it('preserves the JSON 404 contract for unknown routes', async () => {
