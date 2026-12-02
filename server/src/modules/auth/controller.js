@@ -1,6 +1,7 @@
 'use strict';
 
 const authService = require('./service');
+const env = require('../../config/env');
 
 async function register(req, res) {
   const result = await authService.register(req.body);
@@ -10,6 +11,15 @@ async function register(req, res) {
 async function login(req, res) {
   const result = await authService.login(req.body);
   return res.status(200).json({ data: result });
+}
+
+function publicConfig(_req, res) {
+  return res.status(200).json({
+    data: {
+      supabaseUrl: env.SUPABASE_URL,
+      publishableKey: env.SUPABASE_PUBLISHABLE_KEY || null,
+    },
+  });
 }
 
 async function getProfile(req, res) {
@@ -22,4 +32,4 @@ async function updateProfile(req, res) {
   return res.status(200).json({ data: profile });
 }
 
-module.exports = { register, login, getProfile, updateProfile };
+module.exports = { register, login, publicConfig, getProfile, updateProfile };
