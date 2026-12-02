@@ -42,7 +42,7 @@ const envSchema = z.object({
 
   // AI Provider — optional; defaults to 'none'
   AI_PROVIDER: z
-    .enum(['openai', 'anthropic', 'gemini', 'none'])
+    .enum(['openai', 'none'])
     .default('none'),
   AI_API_KEY: z.string().optional().default(''),
   AI_MODEL:   z.string().optional().default(''),
