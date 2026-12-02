@@ -31,3 +31,13 @@
 .auth-success p{margin:0 auto var(--space-8);max-width:34rem;color:var(--color-text-secondary);line-height:var(--line-height-relaxed)}
 @media(max-width:760px){.auth-shell{grid-template-columns:1fr;max-width:34rem;min-height:0}.auth-panel{padding:clamp(1.5rem,7vw,2.5rem)}.auth-brand{margin-bottom:var(--space-10)}.auth-aside{display:none}}
 @media(prefers-reduced-motion:reduce){.auth-shell *{scroll-behavior:auto}}
+
+
+/* OAuth and account recovery controls */
+.auth-google{display:flex;align-items:center;justify-content:center;gap:.75rem;width:100%;margin-top:var(--space-2)}
+.auth-google>span{display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;background:#fff;color:#4285f4;font-weight:800}
+.auth-divider{display:flex;align-items:center;gap:1rem;margin:var(--space-5) 0;color:var(--color-text-muted);font-size:var(--font-size-xs)}
+.auth-divider:before,.auth-divider:after{height:1px;flex:1;background:var(--color-border);content:""}
+.auth-inline-link{color:var(--color-brand-hover);font-size:var(--font-size-xs);font-weight:var(--font-weight-semibold)}
+.auth-shell--single{grid-template-columns:minmax(0,1fr) minmax(18rem,.8fr);max-width:58rem;min-height:34rem}
+@media(max-width:760px){.auth-shell--single{grid-template-columns:1fr}}
