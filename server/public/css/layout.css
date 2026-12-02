@@ -208,3 +208,9 @@
   .mobile-nav,
   .mobile-nav-backdrop { animation-duration: 1ms; }
 }
+
+/* Keep authenticated navigation states hidden despite layout display rules. */
+.site-header__actions[hidden],
+.mobile-nav__actions[hidden] {
+  display: none !important;
+}
