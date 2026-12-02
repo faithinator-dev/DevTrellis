@@ -99,6 +99,9 @@ describe('web layout', () => {
     assert.match(script.body, /localStorage\.setItem/);
     assert.match(script.body, /api\/v1\/auth/);
     assert.match(script.body, /textContent/);
+    assert.match(script.body, /signInWithOAuth/);
+    assert.match(script.body, /resetPasswordForEmail/);
+    assert.match(script.body, /updateUser/);
   });
 
   it('renders password recovery and OAuth callback pages', async () => {
@@ -117,6 +120,7 @@ describe('web layout', () => {
     const response = await get(server, '/api/v1/auth/config');
     assert.equal(response.status, 200);
     assert.match(response.body, /sb_publishable_test_key/);
+    assert.match(response.body, /http:\\/\\/localhost:3000/);
     assert.equal(response.body.includes('test-service-role-key-for-view-tests'), false);
   });
 
