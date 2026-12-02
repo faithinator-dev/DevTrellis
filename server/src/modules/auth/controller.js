@@ -18,6 +18,7 @@ function publicConfig(_req, res) {
     data: {
       supabaseUrl: env.SUPABASE_URL,
       publishableKey: env.SUPABASE_PUBLISHABLE_KEY || null,
+      appBaseUrl: env.APP_BASE_URL,
     },
   });
 }
