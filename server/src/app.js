@@ -65,6 +65,9 @@ function createApp() {
     });
   });
 
+  // Server-rendered web pages are registered before the JSON 404 handler.
+  app.use('/', require('./routes/views'));
+
   app.use('/api/v1', require('./modules/auth/router'));
   app.use('/api/v1', require('./modules/learning/router'));
   app.use('/api/v1', require('./modules/challenges/router'));
