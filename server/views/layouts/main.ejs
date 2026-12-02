@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0D0D12">
+  <meta name="description" content="DevTrellis — learn, practise, and grow as a developer.">
+  <title><%= title || 'DevTrellis' %></title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <%- include('../partials/nav', { user: typeof user !== 'undefined' ? user : null }) %>
+
+  <%- include('../partials/flash', { flash: typeof flash !== 'undefined' ? flash : [] }) %>
+
+  <main id="main-content" class="site-main" tabindex="-1">
+    <div class="container">
+      <%- include('../' + page) %>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <%= new Date().getFullYear() %> DevTrellis</span>
+      <span>Build skills. Debug smarter. Grow consistently.</span>
+    </div>
+  </footer>
+</body>
+</html>
