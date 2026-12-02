@@ -1,0 +1,13 @@
+<% if (Array.isArray(flash) && flash.length) { %>
+  <section class="container flash-stack" aria-label="Notifications">
+    <% flash.forEach((item) => {
+      const allowedTypes = ['success', 'error', 'warning', 'info'];
+      const type = allowedTypes.includes(item.type) ? item.type : 'info';
+      const role = type === 'error' ? 'alert' : 'status';
+    %>
+      <div class="flash-message flash-message--<%= type %>" role="<%= role %>">
+        <p><%= item.message %></p>
+      </div>
+    <% }); %>
+  </section>
+<% } %>
