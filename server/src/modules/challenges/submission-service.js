@@ -10,7 +10,7 @@ const {
 const DIAGNOSTIC_LIMITATION = diagnosticsEngine.DIAGNOSTIC_LIMITATION;
 const SUBMISSION_TIMEOUT_MS = 15000;
 const DIAGNOSTIC_COLUMNS = [
-  'id', 'error_category', 'severity', 'explanation', 'suggested_fix',
+  'id', 'diagnostic_status', 'error_category', 'severity', 'explanation', 'suggested_fix',
   'corrective_example', 'matched_rules', 'parsed_frames', 'confidence',
 ].join(', ');
 
@@ -30,6 +30,7 @@ function mapDiagnostic(row) {
   }
   return {
     id: row.id,
+    diagnosticStatus: row.diagnostic_status,
     errorCategory: row.error_category,
     severity: row.severity,
     explanation: row.explanation,
@@ -81,6 +82,7 @@ function createSubmissionService({
       user_id: userId,
       submission_id: submissionId,
       language,
+      diagnostic_status: status,
       input_code: sourceCode,
       input_error: null,
       input_stack_trace: null,
