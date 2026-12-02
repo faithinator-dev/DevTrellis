@@ -6,20 +6,43 @@
   const form = document.querySelector('[data-auth-form]');
   const logoutButton = document.querySelector('[data-auth-logout]');
 
-  function hasSession() {
-    return Boolean(localStorage.getItem(TOKEN_KEY));
+  function clearSession() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_KEY);
   }
 
-  // localStorage is used because the current API contract returns bearer tokens.
-  // Never render tokens into HTML or include them in logs.
-  if ((window.location.pathname === '/login' || window.location.pathname === '/register') && hasSession()) {
-    window.location.replace('/dashboard');
-    return;
+  async function verifySession() {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) return false;
+    try {
+      const response = await fetch('/api/v1/profile', {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+      });
+      return response.ok;
+    } catch (_error) {
+      return false;
+    }
   }
-  if (window.location.pathname === '/dashboard' && !hasSession()) {
-    window.location.replace('/login');
-    return;
+
+  // The API uses bearer tokens, so the browser persists the session between
+  // reloads. Protected API data is still authorized server-side on every call.
+  async function guardPage() {
+    const path = window.location.pathname;
+    const isGuestPage = path === '/login' || path === '/register';
+    const isDashboard = path === '/dashboard';
+    if (!isGuestPage && !isDashboard) return;
+
+    const validSession = await verifySession();
+    if (validSession && isGuestPage) {
+      window.location.replace('/dashboard');
+    } else if (!validSession && isDashboard) {
+      clearSession();
+      window.location.replace('/login');
+    } else if (!validSession && isGuestPage) {
+      clearSession();
+    }
   }
+  void guardPage();
 
   if (logoutButton) {
     logoutButton.addEventListener('click', () => {
