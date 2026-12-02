@@ -76,3 +76,25 @@ test('non-success HTTP responses and malformed JSON become AIUnavailableError', 
     await assert.rejects(provider.complete('prompt'), AIUnavailableError);
   });
 });
+
+test('openai request timeout aborts the fetch and returns AIUnavailableError', async () => {
+  let signal;
+  const provider = createAIProvider({
+    provider: 'openai',
+    apiKey: 'test-key',
+    timeoutMs: 5,
+    fetchImpl: async (_url, options) => {
+      signal = options.signal;
+      return new Promise((_resolve, reject) => {
+        options.signal.addEventListener('abort', () => {
+          const error = new Error('aborted');
+          error.name = 'AbortError';
+          reject(error);
+        }, { once: true });
+      });
+    },
+  });
+
+  await assert.rejects(provider.complete('prompt'), AIUnavailableError);
+  assert.equal(signal.aborted, true);
+});
