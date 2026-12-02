@@ -1,0 +1,67 @@
+'use strict';
+
+const { describe, it, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+
+process.env.NODE_ENV = 'test';
+process.env.PORT = '3998';
+process.env.CORS_ORIGINS = 'http://localhost:3000';
+process.env.SUPABASE_URL = 'https://test.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key-for-view-tests';
+process.env.AI_PROVIDER = 'none';
+process.env.RATE_LIMIT_WINDOW_MS = '900000';
+process.env.RATE_LIMIT_MAX = '1000';
+process.env.RATE_LIMIT_AUTH_MAX = '100';
+
+function get(server, pathname) {
+  return new Promise((resolve, reject) => {
+    const req = http.get({ hostname: '127.0.0.1', port: server.address().port, path: pathname }, (res) => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => { body += chunk; });
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
+    });
+    req.on('error', reject);
+  });
+}
+
+describe('web layout', () => {
+  let server;
+
+  before(() => {
+    const app = require('../../src/app')();
+    server = http.createServer(app);
+    return new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  });
+
+  after(() => new Promise((resolve, reject) => {
+    server.close((error) => error ? reject(error) : resolve());
+  }));
+
+  it('renders the landing page with accessible layout landmarks', async () => {
+    const response = await get(server, '/');
+    assert.equal(response.status, 200);
+    assert.match(response.headers['content-type'], /text\/html/);
+    assert.match(response.body, /<html lang="en">/);
+    assert.match(response.body, /Skip to main content/);
+    assert.match(response.body, /<main id="main-content"/);
+    assert.match(response.body, /aria-label="Main navigation"/);
+    assert.match(response.body, /DevTrellis — Grow as a developer/);
+  });
+
+  it('serves the design system stylesheets', async () => {
+    for (const asset of ['/css/tokens.css', '/css/base.css', '/css/components.css', '/css/layout.css']) {
+      const response = await get(server, asset);
+      assert.equal(response.status, 200, `Expected ${asset} to be served`);
+      assert.match(response.headers['content-type'], /text\/css/);
+    }
+  });
+
+  it('preserves the JSON 404 contract for unknown routes', async () => {
+    const response = await get(server, '/this-route-does-not-exist');
+    assert.equal(response.status, 404);
+    assert.match(response.headers['content-type'], /application\/json/);
+    assert.match(response.body, /NOT_FOUND/);
+  });
+});
