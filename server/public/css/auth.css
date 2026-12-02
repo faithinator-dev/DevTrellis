@@ -1,0 +1,33 @@
+/* DevTrellis authentication experience */
+.auth-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(20rem,.92fr);width:min(100%,70rem);min-height:38rem;margin:0 auto;border:1px solid var(--color-border);border-radius:var(--radius-xl);overflow:hidden;background:var(--color-surface);box-shadow:var(--shadow-lg)}
+.auth-panel{display:flex;flex-direction:column;justify-content:center;padding:clamp(1.5rem,5vw,4rem)}
+.auth-brand{display:inline-flex;align-items:center;gap:.45rem;align-self:flex-start;margin-bottom:clamp(2rem,6vh,4rem);color:var(--color-text);font-size:1.15rem;font-weight:var(--font-weight-bold);letter-spacing:-.04em}
+.auth-heading{margin-bottom:var(--space-8)}
+.auth-heading .badge{margin-bottom:var(--space-4)}
+.auth-heading h1{margin:0 0 var(--space-3);font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.045em}
+.auth-heading p,.auth-aside p{max-width:28rem;color:var(--color-text-secondary);line-height:var(--line-height-relaxed)}
+.auth-form{display:grid;gap:var(--space-5)}
+.auth-form .form-group{gap:var(--space-2)}
+.auth-form .form-control{min-height:3.1rem}
+.auth-label-row{display:flex;justify-content:space-between;align-items:center}
+.auth-form .form-error{min-height:0}
+.auth-feedback{margin:0;padding:var(--space-3) var(--space-4);border:1px solid var(--color-info);border-radius:var(--radius-md);background:rgb(114 201 245 / 8%);color:var(--color-text)}
+.auth-feedback[data-state="error"]{border-color:var(--color-danger);background:rgb(255 119 127 / 8%)}
+.auth-feedback[data-state="success"]{border-color:var(--color-success);background:rgb(85 214 160 / 8%)}
+.auth-switch{margin:var(--space-6) 0 0;text-align:center;color:var(--color-text-secondary);font-size:var(--font-size-sm)}
+.auth-switch a{color:var(--color-brand-hover);font-weight:var(--font-weight-semibold)}
+.auth-legal{margin:var(--space-8) 0 0;text-align:center;color:var(--color-text-muted);font-size:var(--font-size-xs)}
+.auth-aside{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:100%;overflow:hidden;padding:clamp(2rem,5vw,4rem);background:radial-gradient(ellipse at 75% 15%,rgb(155 138 251 / 22%),transparent 48%),linear-gradient(145deg,#191927,#11111a)}
+.auth-aside__orb{position:absolute;top:8%;right:-12%;width:min(23rem,75%);aspect-ratio:1;border:1px solid rgb(155 138 251 / 28%);border-radius:50%;background:radial-gradient(circle at 35% 35%,rgb(82 217 232 / 18%),rgb(155 138 251 / 8%) 38%,transparent 70%);box-shadow:0 0 90px rgb(155 138 251 / 12%),inset 0 0 60px rgb(82 217 232 / 8%)}
+.auth-aside__orb:before,.auth-aside__orb:after{position:absolute;inset:12%;border:1px solid rgb(82 217 232 / 22%);border-radius:50%;content:""}
+.auth-aside__orb:after{inset:25%;border-color:rgb(155 138 251 / 30%)}
+.auth-aside__eyebrow{position:relative;color:var(--color-accent);font-size:var(--font-size-xs);font-weight:var(--font-weight-bold);letter-spacing:.16em}
+.auth-aside h2{position:relative;margin:var(--space-4) 0;font-size:clamp(2rem,4vw,3rem);line-height:1.12;letter-spacing:-.05em}
+.auth-aside p{position:relative;margin-bottom:var(--space-10)}
+.auth-aside__foot{position:relative;display:flex;align-items:center;gap:var(--space-2);padding-top:var(--space-5);border-top:1px solid var(--color-border);color:var(--color-text-secondary);font-size:var(--font-size-sm)}
+.auth-aside__pulse{width:.55rem;height:.55rem;border-radius:50%;background:var(--color-success);box-shadow:0 0 0 5px rgb(85 214 160 / 12%)}
+.auth-success{max-width:42rem;margin:0 auto;padding:clamp(2rem,6vw,4rem);border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-surface);text-align:center}
+.auth-success h1{margin:var(--space-5) 0 var(--space-3)}
+.auth-success p{margin:0 auto var(--space-8);max-width:34rem;color:var(--color-text-secondary);line-height:var(--line-height-relaxed)}
+@media(max-width:760px){.auth-shell{grid-template-columns:1fr;max-width:34rem;min-height:0}.auth-panel{padding:clamp(1.5rem,7vw,2.5rem)}.auth-brand{margin-bottom:var(--space-10)}.auth-aside{display:none}}
+@media(prefers-reduced-motion:reduce){.auth-shell *{scroll-behavior:auto}}
