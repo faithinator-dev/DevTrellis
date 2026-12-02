@@ -13,6 +13,9 @@
   <link rel="stylesheet" href="/css/auth.css">
   <link rel="stylesheet" href="/css/workspace.css">
   <script src="/js/mobile-nav.js" defer></script>
+  <% if (['pages/login','pages/register','pages/forgot-password','pages/reset-password','pages/auth-callback'].includes(page)) { %>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <% } %>
   <script src="/js/auth.js" defer></script>
   <% if (page === 'pages/dashboard') { %><script src="/js/dashboard.js" defer></script><% } %>
   <% if (page === 'pages/profile') { %><script src="/js/profile.js" defer></script><% } %>
@@ -20,15 +23,10 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <%- include('../partials/nav', { user: typeof user !== 'undefined' ? user : null }) %>
-
   <%- include('../partials/flash', { flash: typeof flash !== 'undefined' ? flash : [] }) %>
-
   <main id="main-content" class="site-main" tabindex="-1">
-    <div class="container">
-      <%- include('../' + page) %>
-    </div>
+    <div class="container"><%- include('../' + page) %></div>
   </main>
-
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <span>© <%= new Date().getFullYear() %> DevTrellis</span>

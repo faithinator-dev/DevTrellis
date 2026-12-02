@@ -9,6 +9,8 @@ process.env.PORT = '3998';
 process.env.CORS_ORIGINS = 'http://localhost:3000';
 process.env.SUPABASE_URL = 'https://test.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key-for-view-tests';
+process.env.SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_test_key';
+process.env.APP_BASE_URL = 'http://localhost:3000';
 process.env.AI_PROVIDER = 'none';
 process.env.RATE_LIMIT_WINDOW_MS = '900000';
 process.env.RATE_LIMIT_MAX = '1000';
@@ -71,6 +73,8 @@ describe('web layout', () => {
     const login = await get(server, '/login');
     assert.equal(login.status, 200);
     assert.match(login.body, /data-auth-form="login"/);
+    assert.match(login.body, /data-google-login/);
+    assert.match(login.body, /forgot-password/);
     assert.match(login.body, /autocomplete="email"/);
     assert.match(login.body, /autocomplete="current-password"/);
     assert.match(login.body, /aria-live="polite"/);
@@ -78,6 +82,7 @@ describe('web layout', () => {
     const register = await get(server, '/register');
     assert.equal(register.status, 200);
     assert.match(register.body, /data-auth-form="register"/);
+    assert.match(register.body, /data-google-login/);
     assert.match(register.body, /minlength="8"/);
     assert.match(register.body, /autocomplete="new-password"/);
   });
@@ -94,6 +99,29 @@ describe('web layout', () => {
     assert.match(script.body, /localStorage\.setItem/);
     assert.match(script.body, /api\/v1\/auth/);
     assert.match(script.body, /textContent/);
+    assert.match(script.body, /signInWithOAuth/);
+    assert.match(script.body, /resetPasswordForEmail/);
+    assert.match(script.body, /updateUser/);
+  });
+
+  it('renders password recovery and OAuth callback pages', async () => {
+    const forgot = await get(server, '/forgot-password');
+    assert.equal(forgot.status, 200);
+    assert.match(forgot.body, /data-forgot-form/);
+    const reset = await get(server, '/reset-password');
+    assert.equal(reset.status, 200);
+    assert.match(reset.body, /data-reset-form/);
+    const callback = await get(server, '/auth/callback');
+    assert.equal(callback.status, 200);
+    assert.match(callback.body, /data-auth-callback/);
+  });
+
+  it('exposes only the public Supabase configuration to the browser', async () => {
+    const response = await get(server, '/api/v1/auth/config');
+    assert.equal(response.status, 200);
+    assert.match(response.body, /sb_publishable_test_key/);
+    assert.ok(response.body.includes('http://localhost:3000'));
+    assert.equal(response.body.includes('test-service-role-key-for-view-tests'), false);
   });
 
   it('renders the authenticated dashboard and profile pages', async () => {
