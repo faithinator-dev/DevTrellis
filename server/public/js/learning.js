@@ -281,7 +281,7 @@
       panel.append(actions);
       container.replaceChildren(panel);
       const backLink = root.querySelector('[data-result-back]');
-      if (backLink) backLink.href = '/learning-paths/' + encodeURIComponent(result.challengeId);
+      if (backLink) backLink.href = '/challenges/' + encodeURIComponent(result.challengeId);
     } catch (error) { renderError(container, error.message, loadResult); }
     finally { container.setAttribute('aria-busy', 'false'); }
   }
