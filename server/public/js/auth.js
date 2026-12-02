@@ -10,6 +10,7 @@
   const resetForm = document.querySelector('[data-reset-form]');
   const callbackPanel = document.querySelector('[data-auth-callback]');
   let clientPromise;
+  let appBaseUrl = window.location.origin;
 
   function clearSession() {
     localStorage.removeItem(TOKEN_KEY);
@@ -31,6 +32,7 @@
         const response = await fetch('/api/v1/auth/config', { headers: { Accept: 'application/json' } });
         const payload = await response.json().catch(() => ({}));
         const config = payload.data;
+        if (config?.appBaseUrl) appBaseUrl = config.appBaseUrl;
         if (!response.ok || !config?.supabaseUrl || !config?.publishableKey) {
           throw new Error('Google sign-in and password recovery are not configured yet. Please use email sign-in or contact support.');
         }
@@ -91,7 +93,7 @@
         const client = await getSupabaseClient();
         const { error } = await client.auth.signInWithOAuth({
           provider: 'google',
-          options: { redirectTo: window.location.origin + '/auth/callback' },
+          options: { redirectTo: appBaseUrl + '/auth/callback' },
         });
         if (error) throw error;
       } catch (error) {
@@ -138,7 +140,7 @@
       try {
         const client = await getSupabaseClient();
         const { error } = await client.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + '/reset-password',
+          redirectTo: appBaseUrl + '/reset-password',
         });
         if (error) throw error;
         feedback.textContent = 'If an account exists for that email, a password-reset link has been sent. Check your inbox.';
