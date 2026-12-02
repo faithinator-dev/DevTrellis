@@ -67,6 +67,43 @@ describe('web layout', () => {
     assert.match(script.body, /Escape/);
   });
 
+
+  it('renders login and registration pages with accessible auth forms', async () => {
+    const login = await get(server, '/login');
+    assert.equal(login.status, 200);
+    assert.match(login.body, /data-auth-form="login"/);
+    assert.match(login.body, /autocomplete="email"/);
+    assert.match(login.body, /autocomplete="current-password"/);
+    assert.match(login.body, /aria-live="polite"/);
+
+    const register = await get(server, '/register');
+    assert.equal(register.status, 200);
+    assert.match(register.body, /data-auth-form="register"/);
+    assert.match(register.body, /minlength="8"/);
+    assert.match(register.body, /autocomplete="new-password"/);
+  });
+
+  it('serves authentication styles and browser authentication logic', async () => {
+    const styles = await get(server, '/css/auth.css');
+    assert.equal(styles.status, 200);
+    assert.match(styles.headers['content-type'], /text\/css/);
+    assert.match(styles.body, /@media\(max-width:760px\)/);
+
+    const script = await get(server, '/js/auth.js');
+    assert.equal(script.status, 200);
+    assert.match(script.headers['content-type'], /javascript/);
+    assert.match(script.body, /localStorage\.setItem/);
+    assert.match(script.body, /api\/v1\/auth/);
+    assert.match(script.body, /textContent/);
+  });
+
+  it('renders the authenticated workspace shell', async () => {
+    const response = await get(server, '/dashboard');
+    assert.equal(response.status, 200);
+    assert.match(response.body, /Your workspace/);
+    assert.match(response.body, /data-auth-logout/);
+  });
+
   it('preserves the JSON 404 contract for unknown routes', async () => {
     const response = await get(server, '/this-route-does-not-exist');
     assert.equal(response.status, 404);

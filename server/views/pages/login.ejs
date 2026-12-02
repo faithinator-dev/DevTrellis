@@ -1,0 +1,33 @@
+<section class="auth-shell" aria-labelledby="auth-title">
+  <div class="auth-panel">
+    <a class="auth-brand" href="/" aria-label="DevTrellis home"><span class="site-brand__mark" aria-hidden="true">D</span> Dev<span class="text-brand">Trellis</span></a>
+    <div class="auth-heading">
+      <span class="badge badge--brand">WELCOME BACK</span>
+      <h1 id="auth-title">Good to see you again.</h1>
+      <p>Sign in to continue building your developer skills.</p>
+    </div>
+    <form class="auth-form" data-auth-form="login" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email address</label>
+        <input class="form-control" id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
+        <span class="form-error" data-field-error="email"></span>
+      </div>
+      <div class="form-group">
+        <div class="auth-label-row"><label class="form-label" for="login-password">Password</label></div>
+        <input class="form-control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        <span class="form-error" data-field-error="password"></span>
+      </div>
+      <p class="auth-feedback" data-auth-feedback role="status" aria-live="polite" hidden></p>
+      <button class="btn btn--primary btn--lg btn--block" type="submit" data-submit-button>Sign in <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="auth-switch">New to DevTrellis? <a href="/register">Create an account</a></p>
+    <p class="auth-legal">By continuing, you agree to use DevTrellis responsibly.</p>
+  </div>
+  <aside class="auth-aside" aria-label="DevTrellis platform introduction">
+    <div class="auth-aside__orb" aria-hidden="true"></div>
+    <span class="auth-aside__eyebrow">YOUR DEVELOPER JOURNEY</span>
+    <h2>Learn deliberately.<br><span class="text-brand">Debug confidently.</span></h2>
+    <p>Build practical skills through focused learning paths, real challenges and actionable debugging insights.</p>
+    <div class="auth-aside__foot"><span class="auth-aside__pulse"></span> Your next breakthrough starts here</div>
+  </aside>
+</section>
