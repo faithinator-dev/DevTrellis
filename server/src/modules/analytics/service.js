@@ -15,6 +15,7 @@ function utcDay(value) {
 function calculateStreak(submissions, now = new Date()) {
   const days = new Set((submissions || []).filter((row) => row.created_at).map((row) => utcDay(row.created_at)));
   let cursor = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (!days.has(cursor.toISOString().slice(0, 10))) cursor.setUTCDate(cursor.getUTCDate() - 1);
   let streak = 0;
   while (days.has(cursor.toISOString().slice(0, 10))) {
     streak += 1;
@@ -29,7 +30,7 @@ function createAnalyticsService({ client, clock = () => new Date() } = {}) {
   async function overview(userId) {
     const [progressResult, submissionResult, skillResult, diagnosticResult] = await Promise.all([
       client.from('progress').select('challenge_id, completion_status, completed_at').eq('user_id', userId),
-      client.from('submissions').select('created_at, challenge_status').eq('user_id', userId).order('created_at', { ascending: false }).limit(5000),
+      client.from('submissions').select('created_at, challenge_status', { count: 'exact' }).eq('user_id', userId).order('created_at', { ascending: false }).limit(5000),
       client.from('skill_records').select('skill_name, proficiency_score, sample_count').eq('user_id', userId),
       client.from('diagnostics').select('error_category').eq('user_id', userId).limit(5000),
     ]);
@@ -59,7 +60,7 @@ function createAnalyticsService({ client, clock = () => new Date() } = {}) {
 
     return {
       totalCompletedChallenges: new Set(progress.filter((row) => row.completion_status === 'completed').map((row) => row.challenge_id)).size,
-      totalSubmissions: submissions.length,
+      totalSubmissions: submissionResult.count ?? submissions.length,
       streak: calculateStreak(submissions, clock()),
       skillProgress,
       topErrorCategories,
