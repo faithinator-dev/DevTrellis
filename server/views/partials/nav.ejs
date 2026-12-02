@@ -20,5 +20,53 @@
         <a class="btn btn--primary btn--sm" href="/register">Get started</a>
       <% } %>
     </div>
+
+    <button
+      class="mobile-menu-toggle"
+      type="button"
+      aria-label="Open navigation"
+      aria-expanded="false"
+      aria-controls="mobile-navigation"
+      data-mobile-menu-open
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <div class="mobile-nav-layer" data-mobile-menu-layer hidden>
+    <button class="mobile-nav-backdrop" type="button" aria-label="Close navigation" data-mobile-menu-close></button>
+    <aside
+      class="mobile-nav"
+      id="mobile-navigation"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mobile-navigation-title"
+      tabindex="-1"
+    >
+      <div class="mobile-nav__header">
+        <span class="mobile-nav__title" id="mobile-navigation-title">Menu</span>
+        <button class="mobile-nav__close" type="button" aria-label="Close navigation" data-mobile-menu-close>
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <nav class="mobile-nav__links" aria-label="Mobile navigation">
+        <a class="mobile-nav__link" href="/" aria-current="page">Home</a>
+        <a class="mobile-nav__link" href="/#features">Features</a>
+        <a class="mobile-nav__link" href="/#how-it-works">How it works</a>
+      </nav>
+
+      <div class="mobile-nav__actions">
+        <% if (user) { %>
+          <span class="mobile-nav__welcome">Signed in as <%= user.displayName || user.email || 'Developer' %></span>
+          <a class="btn btn--primary btn--block" href="/dashboard">Go to dashboard</a>
+        <% } else { %>
+          <a class="btn btn--ghost btn--block" href="/login">Log in</a>
+          <a class="btn btn--primary btn--block" href="/register">Get started</a>
+        <% } %>
+      </div>
+    </aside>
   </div>
 </header>
