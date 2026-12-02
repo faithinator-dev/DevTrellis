@@ -69,6 +69,8 @@ function createApp() {
   app.use('/api/v1', require('./modules/learning/router'));
   app.use('/api/v1', require('./modules/challenges/router'));
   app.use('/api/v1', require('./modules/diagnostics/router'));
+  app.use('/api/v1', require('./modules/reviews/router'));
+  app.use('/api/v1', require('./modules/analytics/router'));
 
   app.use((_req, res) => {
     res.status(404).json({
