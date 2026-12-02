@@ -13,14 +13,14 @@
  *   { ts, level, requestId, userId, msg, ctx }
  */
 
-const env = require('../config/env');
+const NODE_ENV = process.NODE_ENV || 'development';
 
 // Log levels in ascending severity order
 const LEVELS = { debug: 0, info: 1, warn: 2, error: 3 };
 
 // In production suppress debug; in test suppress everything below warn
-const MIN_LEVEL = env.NODE_ENV === 'production' ? 'info'
-  : env.NODE_ENV === 'test' ? 'warn'
+const MIN_LEVEL = NODE_ENV === 'production' ? 'info'
+  : NODE_ENV === 'test' ? 'warn'
   : 'debug';
 
 /**
