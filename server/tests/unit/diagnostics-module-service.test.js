@@ -64,7 +64,7 @@ function makeClient({ insertError = null, historyRows = [], historyError = null,
           return this;
         },
         async single() {
-          return { data: insertError ? null : makeRow(), error: insertError };
+          return { data: insertError ? null : makeRow({ ...this.payload, diagnostic_status: this.payload?.diagnostic_status }), error: insertError };
         },
         then(resolve, reject) {
           return Promise.resolve({ data: historyRows, error: historyError, count })
@@ -131,7 +131,7 @@ test('analyze converts an unexpected engine exception into a persisted analysis_
   });
 
   const result = await service.analyze(userId, { language: 'python', errorMessage: 'SyntaxError' });
-  assert.equal(result.diagnosticStatus, 'issues_found');
+  assert.equal(result.diagnosticStatus, 'analysis_failed');
   assert.equal(client.calls[0].payload.diagnostic_status, 'analysis_failed');
   assert.equal(client.calls[0].payload.explanation, 'The diagnostic engine could not complete analysis.');
 });
