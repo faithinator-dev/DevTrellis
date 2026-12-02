@@ -40,6 +40,10 @@ const envSchema = z.object({
     .string()
     .min(1, 'SUPABASE_SERVICE_ROLE_KEY is required'),
 
+  // Safe for browser exposure. Never place the service-role key here.
+  SUPABASE_PUBLISHABLE_KEY: z.string().optional().default(''),
+  APP_BASE_URL: z.string().url('APP_BASE_URL must be a valid URL').default('http://localhost:3000'),
+
   // AI Provider — optional; defaults to 'none'
   AI_PROVIDER: z
     .enum(['openai', 'none'])
