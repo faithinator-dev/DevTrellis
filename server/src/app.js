@@ -23,14 +23,8 @@ const corsOptions = {
 
 function createApp() {
   const app = express();
-  app.use(helmet({
-    contentSecurityPolicy: {
-      directives: {
-        scriptSrc: ["'self'", 'https://cdn.jsdelivr.net'],
-        connectSrc: ["'self'", 'https://*.supabase.co', 'wss://*.supabase.co'],
-      },
-    },
-  }));
+
+  app.use(helmet({ contentSecurityPolicy: { directives: { scriptSrc: ["'self'", 'https://cdn.jsdelivr.net'], connectSrc: ["'self'", 'https://*.supabase.co', 'wss://*.supabase.co'] } } }));
   app.use(cors(corsOptions));
   app.options('*splat', cors(corsOptions));
   app.use(express.json({ limit: '512kb' }));

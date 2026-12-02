@@ -11,14 +11,14 @@
       <a class="site-nav__link" href="/#how-it-works">How it works</a>
     </nav>
 
-    <div class="site-header__actions">
-      <% if (user) { %>
-        <span class="site-header__welcome">Hi, <%= user.displayName || user.email || 'Developer' %></span>
-        <a class="btn btn--secondary btn--sm" href="/dashboard">Dashboard</a>
-      <% } else { %>
-        <a class="btn btn--ghost btn--sm" href="/login">Log in</a>
-        <a class="btn btn--primary btn--sm" href="/register">Get started</a>
-      <% } %>
+    <div class="site-header__actions" data-auth-nav-guest>
+      <a class="btn btn--ghost btn--sm" href="/login">Log in</a>
+      <a class="btn btn--primary btn--sm" href="/register">Get started</a>
+    </div>
+    <div class="site-header__actions" data-auth-nav-user hidden>
+      <a class="btn btn--secondary btn--sm" href="/dashboard">Dashboard</a>
+      <a class="btn btn--ghost btn--sm" href="/profile">Profile</a>
+      <button class="btn btn--ghost btn--sm" type="button" data-auth-logout>Log out</button>
     </div>
 
     <button
@@ -58,14 +58,14 @@
         <a class="mobile-nav__link" href="/#how-it-works">How it works</a>
       </nav>
 
-      <div class="mobile-nav__actions">
-        <% if (user) { %>
-          <span class="mobile-nav__welcome">Signed in as <%= user.displayName || user.email || 'Developer' %></span>
-          <a class="btn btn--primary btn--block" href="/dashboard">Go to dashboard</a>
-        <% } else { %>
-          <a class="btn btn--ghost btn--block" href="/login">Log in</a>
-          <a class="btn btn--primary btn--block" href="/register">Get started</a>
-        <% } %>
+      <div class="mobile-nav__actions" data-mobile-auth-nav-guest>
+        <a class="btn btn--ghost btn--block" href="/login">Log in</a>
+        <a class="btn btn--primary btn--block" href="/register">Get started</a>
+      </div>
+      <div class="mobile-nav__actions" data-mobile-auth-nav-user hidden>
+        <a class="btn btn--primary btn--block" href="/dashboard">Go to dashboard</a>
+        <a class="btn btn--secondary btn--block" href="/profile">Profile</a>
+        <button class="btn btn--ghost btn--block" type="button" data-auth-logout>Log out</button>
       </div>
     </aside>
   </div>

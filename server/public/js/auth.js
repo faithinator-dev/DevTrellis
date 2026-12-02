@@ -65,12 +65,20 @@
     }
   }
 
+  function updateNavigation(isAuthenticated) {
+    document.querySelectorAll('[data-auth-nav-guest], [data-mobile-auth-nav-guest]')
+      .forEach((node) => { node.hidden = isAuthenticated; });
+    document.querySelectorAll('[data-auth-nav-user], [data-mobile-auth-nav-user]')
+      .forEach((node) => { node.hidden = !isAuthenticated; });
+  }
+
   async function guardPage() {
     const path = window.location.pathname;
     const isGuestPage = ['/login', '/register', '/forgot-password'].includes(path);
     const isProtectedPage = path === '/dashboard' || path === '/profile';
-    if (!isGuestPage && !isProtectedPage) return;
     const validSession = await verifySession();
+    updateNavigation(validSession);
+    if (!isGuestPage && !isProtectedPage) return;
     if (validSession && isGuestPage) window.location.replace('/dashboard');
     else if (!validSession && isProtectedPage) {
       clearSession();
@@ -79,12 +87,13 @@
   }
   void guardPage();
 
-  if (logoutButton) {
-    logoutButton.addEventListener('click', () => {
+  document.querySelectorAll('[data-auth-logout]').forEach((button) => {
+    button.addEventListener('click', () => {
       clearSession();
+      updateNavigation(false);
       window.location.replace('/login');
     });
-  }
+  });
 
   googleButtons.forEach((button) => {
     button.addEventListener('click', async () => {

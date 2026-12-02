@@ -11,11 +11,24 @@ const envSchema = z.object({
     .max(65535, 'PORT must be between 1 and 65535')
     .default(3000),
   CORS_ORIGINS: z.string().min(1, 'CORS_ORIGINS is required').default('http://localhost:3000'),
-  SUPABASE_URL: z.string().min(1, 'SUPABASE_URL is required').url('SUPABASE_URL must be a valid URL'),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1, 'SUPABASE_SERVICE_ROLE_KEY is required'),
+
+  // Supabase — both required; no defaults
+  SUPABASE_URL: z
+    .string()
+    .min(1, 'SUPABASE_URL is required')
+    .url('SUPABASE_URL must be a valid URL'),
+  SUPABASE_SERVICE_ROLE_KEY: z
+    .string()
+    .min(1, 'SUPABASE_SERVICE_ROLE_KEY is required'),
+
+  // Safe for browser exposure. Never place the service-role key here.
   SUPABASE_PUBLISHABLE_KEY: z.string().optional().default(''),
   APP_BASE_URL: z.string().url('APP_BASE_URL must be a valid URL').default('http://localhost:3000'),
-  AI_PROVIDER: z.enum(['openai', 'none']).default('none'),
+
+  // AI Provider — optional; defaults to 'none'
+  AI_PROVIDER: z
+    .enum(['openai', 'none'])
+    .default('none'),
   AI_API_KEY: z.string().optional().default(''),
   AI_MODEL: z.string().optional().default(''),
   RATE_LIMIT_WINDOW_MS: z.coerce.number({ invalid_type_error: 'RATE_LIMIT_WINDOW_MS must be a positive integer' }).int().min(1).default(900000),
