@@ -1,0 +1,69 @@
+<section class="profile-layout" data-profile>
+  <header class="workspace-heading">
+    <div>
+      <span class="eyebrow">ACCOUNT SETTINGS</span>
+      <h1>Your profile<span class="text-brand">.</span></h1>
+      <p class="workspace-subtitle">Keep your developer profile and learning preferences up to date.</p>
+    </div>
+    <a class="btn btn--secondary" href="/dashboard">Back to dashboard</a>
+  </header>
+
+  <section class="card profile-card">
+    <div class="profile-intro">
+      <div class="profile-avatar" aria-hidden="true" data-profile-avatar> D </div>
+      <div>
+        <h2 data-profile-name>Developer profile</h2>
+        <p data-profile-email>Loading account details…</p>
+      </div>
+    </div>
+
+    <p class="workspace-feedback" data-profile-feedback role="status" aria-live="polite" hidden></p>
+
+    <form class="profile-form" data-profile-form novalidate>
+      <div class="profile-form__grid">
+        <div class="form-group">
+          <label class="form-label" for="profile-display-name">Display name</label>
+          <input class="form-control" id="profile-display-name" name="displayName" type="text" maxlength="80" autocomplete="name" required>
+          <span class="form-error" data-field-error="displayName"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profile-username">Username</label>
+          <input class="form-control" id="profile-username" name="username" type="text" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" autocomplete="username" required>
+          <span class="form-hint">3–30 characters: letters, numbers, and underscores.</span>
+          <span class="form-error" data-field-error="username"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profile-skill-level">Current skill level</label>
+          <select class="form-control" id="profile-skill-level" name="skillLevel">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+          <span class="form-error" data-field-error="skillLevel"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profile-languages">Preferred languages</label>
+          <input class="form-control" id="profile-languages" name="preferredLanguages" type="text" placeholder="JavaScript, Python, Dart">
+          <span class="form-hint">Separate up to 10 languages with commas.</span>
+          <span class="form-error" data-field-error="preferredLanguages"></span>
+        </div>
+        <div class="form-group profile-form__full">
+          <label class="form-label" for="profile-bio">About you</label>
+          <textarea class="form-control" id="profile-bio" name="bio" maxlength="500" rows="4" placeholder="What are you learning or building?"></textarea>
+          <span class="form-hint">Up to 500 characters.</span>
+          <span class="form-error" data-field-error="bio"></span>
+        </div>
+        <div class="form-group profile-form__full">
+          <label class="form-label" for="profile-avatar-url">Avatar image URL <span class="form-hint">(optional, HTTPS only)</span></label>
+          <input class="form-control" id="profile-avatar-url" name="avatarUrl" type="url" placeholder="https://example.com/avatar.png">
+          <span class="form-error" data-field-error="avatarUrl"></span>
+        </div>
+      </div>
+
+      <div class="profile-form__actions">
+        <span class="form-hint" data-profile-updated></span>
+        <button class="btn btn--primary" type="submit" data-profile-submit>Save changes</button>
+      </div>
+    </form>
+  </section>
+</section>

@@ -16,7 +16,7 @@
     if (!token) return false;
     try {
       const response = await fetch('/api/v1/profile', {
-        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+        headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
       });
       return response.ok;
     } catch (_error) {
@@ -29,13 +29,13 @@
   async function guardPage() {
     const path = window.location.pathname;
     const isGuestPage = path === '/login' || path === '/register';
-    const isDashboard = path === '/dashboard';
-    if (!isGuestPage && !isDashboard) return;
+    const isProtectedPage = path === '/dashboard' || path === '/profile';
+    if (!isGuestPage && !isProtectedPage) return;
 
     const validSession = await verifySession();
     if (validSession && isGuestPage) {
       window.location.replace('/dashboard');
-    } else if (!validSession && isDashboard) {
+    } else if (!validSession && isProtectedPage) {
       clearSession();
       window.location.replace('/login');
     } else if (!validSession && isGuestPage) {
@@ -46,8 +46,7 @@
 
   if (logoutButton) {
     logoutButton.addEventListener('click', () => {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(REFRESH_KEY);
+      clearSession();
       window.location.replace('/login');
     });
   }
@@ -71,7 +70,7 @@
 
   function showFieldError(field, message) {
     const input = form.elements.namedItem(field);
-    const target = form.querySelector(`[data-field-error="${field}"]`);
+    const target = form.querySelector('[data-field-error="' + field + '"]');
     if (input) input.setAttribute('aria-invalid', 'true');
     if (target) target.textContent = message;
   }
@@ -104,7 +103,7 @@
     submitButton.textContent = mode === 'login' ? 'Signing in…' : 'Creating account…';
 
     try {
-      const response = await fetch(`/api/v1/auth/${mode}`, {
+      const response = await fetch('/api/v1/auth/' + mode, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ email, password }),

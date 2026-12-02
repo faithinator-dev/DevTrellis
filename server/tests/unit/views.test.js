@@ -56,7 +56,7 @@ describe('web layout', () => {
   it('serves the design system stylesheets and mobile navigation script', async () => {
     for (const asset of ['/css/tokens.css', '/css/base.css', '/css/components.css', '/css/layout.css']) {
       const response = await get(server, asset);
-      assert.equal(response.status, 200, `Expected ${asset} to be served`);
+      assert.equal(response.status, 200, 'Expected ' + asset + ' to be served');
       assert.match(response.headers['content-type'], /text\/css/);
     }
 
@@ -66,7 +66,6 @@ describe('web layout', () => {
     assert.match(script.body, /aria-expanded/);
     assert.match(script.body, /Escape/);
   });
-
 
   it('renders login and registration pages with accessible auth forms', async () => {
     const login = await get(server, '/login');
@@ -97,11 +96,25 @@ describe('web layout', () => {
     assert.match(script.body, /textContent/);
   });
 
-  it('renders the authenticated workspace shell', async () => {
-    const response = await get(server, '/dashboard');
-    assert.equal(response.status, 200);
-    assert.match(response.body, /Your workspace/);
-    assert.match(response.body, /data-auth-logout/);
+  it('renders the authenticated dashboard and profile pages', async () => {
+    const dashboard = await get(server, '/dashboard');
+    assert.equal(dashboard.status, 200);
+    assert.match(dashboard.body, /data-dashboard/);
+    assert.match(dashboard.body, /Estimated skill progress/);
+    assert.match(dashboard.body, /data-auth-logout/);
+
+    const profile = await get(server, '/profile');
+    assert.equal(profile.status, 200);
+    assert.match(profile.body, /data-profile-form/);
+    assert.match(profile.body, /name="displayName"/);
+    assert.match(profile.body, /name="preferredLanguages"/);
+  });
+
+  it('serves dashboard and profile assets', async () => {
+    for (const asset of ['/css/workspace.css', '/js/dashboard.js', '/js/profile.js']) {
+      const response = await get(server, asset);
+      assert.equal(response.status, 200, 'Expected ' + asset + ' to be served');
+    }
   });
 
   it('preserves the JSON 404 contract for unknown routes', async () => {

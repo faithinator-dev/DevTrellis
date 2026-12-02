@@ -1,0 +1,72 @@
+<section class="workspace" data-dashboard>
+  <header class="workspace-heading">
+    <div>
+      <span class="eyebrow">YOUR DEVELOPER WORKSPACE</span>
+      <h1>Welcome back<span class="text-brand">.</span></h1>
+      <p class="workspace-subtitle">A clear view of your practice, progress, and next steps.</p>
+    </div>
+    <div class="workspace-heading__actions">
+      <a class="btn btn--secondary" href="/profile">Edit profile</a>
+      <button class="btn btn--ghost" type="button" data-auth-logout>Sign out</button>
+    </div>
+  </header>
+
+  <p class="workspace-feedback" data-dashboard-feedback role="status" aria-live="polite" hidden></p>
+
+  <section class="metric-grid" aria-label="Your activity overview">
+    <article class="metric-card">
+      <span class="metric-card__label">Challenges completed</span>
+      <strong class="metric-card__value" data-metric="completed">—</strong>
+      <span class="metric-card__hint">Completed by you</span>
+    </article>
+    <article class="metric-card">
+      <span class="metric-card__label">Submissions</span>
+      <strong class="metric-card__value" data-metric="submissions">—</strong>
+      <span class="metric-card__hint">Practice attempts recorded</span>
+    </article>
+    <article class="metric-card">
+      <span class="metric-card__label">Current streak</span>
+      <strong class="metric-card__value" data-metric="streak">—</strong>
+      <span class="metric-card__hint">Consecutive UTC days</span>
+    </article>
+  </section>
+
+  <div class="workspace-grid">
+    <section class="card workspace-panel" aria-labelledby="skills-title">
+      <div class="card__header">
+        <div>
+          <span class="eyebrow">GROWTH</span>
+          <h2 class="card__title" id="skills-title">Estimated skill progress</h2>
+        </div>
+        <span class="badge badge--brand">Learning signals</span>
+      </div>
+      <p class="panel-description">These estimates are based on your recorded learning activity, not a formal assessment of ability.</p>
+      <div class="skill-list" data-skill-list>
+        <p class="empty-state">Loading your skill progress…</p>
+      </div>
+    </section>
+
+    <section class="card workspace-panel" aria-labelledby="focus-title">
+      <div class="card__header">
+        <div>
+          <span class="eyebrow">NEXT STEP</span>
+          <h2 class="card__title" id="focus-title">Your recommendation</h2>
+        </div>
+      </div>
+      <p class="recommendation-copy" data-recommendation>Loading your recommendation…</p>
+      <a class="btn btn--primary" href="/#features">Explore learning features</a>
+    </section>
+
+    <section class="card workspace-panel workspace-panel--wide" aria-labelledby="errors-title">
+      <div class="card__header">
+        <div>
+          <span class="eyebrow">DEBUGGING PATTERNS</span>
+          <h2 class="card__title" id="errors-title">Top error categories</h2>
+        </div>
+      </div>
+      <div class="category-list" data-category-list>
+        <p class="empty-state">Loading diagnostic patterns…</p>
+      </div>
+    </section>
+  </div>
+</section>
