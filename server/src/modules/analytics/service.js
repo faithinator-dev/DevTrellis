@@ -100,5 +100,22 @@ function createAnalyticsService({ client, clock = () => new Date() } = {}) {
   return { overview, progress };
 }
 
-const service = createAnalyticsService({ client: supabase });
-module.exports = { ...service, createAnalyticsService, calculateStreak };
+// Load the environment-backed Supabase client only when a production route
+// invokes the default service. This keeps pure utility imports side-effect-free
+// and allows unit tests to exercise calculateStreak without production config.
+let defaultService;
+
+function getDefaultService() {
+  if (!defaultService) {
+    const supabase = require('../../config/supabase');
+    defaultService = createAnalyticsService({ client: supabase });
+  }
+  return defaultService;
+}
+
+module.exports = {
+  createAnalyticsService,
+  calculateStreak,
+  overview: (...args) => getDefaultService().overview(...args),
+  progress: (...args) => getDefaultService().progress(...args),
+};
