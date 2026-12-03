@@ -49,6 +49,7 @@ test('getSubmission returns 404 when the submission does not exist', async () =>
 test('createSubmission persists the engine diagnostic status in the diagnostics history row', async () => {
   const diagnosticWrites = [];
   let submissionWriteCount = 0;
+  let skillUpdateCalls = 0;
 
   function builder(table) {
     return {
@@ -121,7 +122,7 @@ test('createSubmission persists the engine diagnostic status in the diagnostics 
     },
     skills: {
       resultScore: () => 0,
-      updateScore: async () => null,
+      updateScore: async () => { skillUpdateCalls += 1; return null; },
     },
   });
 
@@ -135,4 +136,6 @@ test('createSubmission persists the engine diagnostic status in the diagnostics 
   assert.equal(diagnosticWrites.length, 1);
   assert.equal(diagnosticWrites[0].diagnostic_status, 'issues_found');
   assert.equal(result.diagnostic.diagnosticStatus, 'issues_found');
+  assert.equal(skillUpdateCalls, 0, 'diagnostic submissions must not change skill proficiency');
+  assert.equal(Object.hasOwn(result, 'skillUpdate'), false);
 });
