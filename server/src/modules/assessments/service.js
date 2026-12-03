@@ -57,13 +57,15 @@ function createAssessmentService(client){
   if(insertError) throw dependencyError('Unable to save this quiz attempt.');
   let skillProgress=null;
   if(passed){
-   const {error:completionError}=await client.from('section_completions').upsert({user_id:userId,section_id:sectionId,latest_attempt_id:attempt.id,best_score:score},{onConflict:'user_id,section_id'});
+   const {data:priorCompletion,error:completionReadError}=await client.from('section_completions').select('best_score').eq('user_id',userId).eq('section_id',sectionId).maybeSingle();
+   if(completionReadError) throw dependencyError('Quiz passed, but section completion could not be retrieved.');
+   const {error:completionError}=await client.from('section_completions').upsert({user_id:userId,section_id:sectionId,latest_attempt_id:attempt.id,best_score:Math.max(Number(priorCompletion?.best_score||0),score)},{onConflict:'user_id,section_id'});
    if(completionError) throw dependencyError('Quiz passed, but section completion could not be saved. Please retry.');
    const {data:existing,error:skillReadError}=await client.from('skill_records').select('proficiency_score,sample_count').eq('user_id',userId).eq('skill_name',section.skill_name.toLowerCase()).maybeSingle();
    if(skillReadError) throw dependencyError('Quiz passed, but skill progress could not be retrieved.');
    const previous=existing?Number(existing.proficiency_score):0;
    const count=(existing?.sample_count||0)+1;
-   const next=Math.max(previous,score/100);
+   const next=Number((previous===0?score/100:(previous*0.8+(score/100)*0.2)).toFixed(4));
    const {data:skill,error:skillError}=await client.from('skill_records').upsert({user_id:userId,skill_name:section.skill_name.toLowerCase(),proficiency_score:next,sample_count:count},{onConflict:'user_id,skill_name'}).select('skill_name,proficiency_score,sample_count').single();
    if(skillError) throw dependencyError('Quiz passed, but skill progress could not be saved.');
    skillProgress={skillName:skill.skill_name,estimatedProgress:Number(skill.proficiency_score),sampleCount:skill.sample_count};
