@@ -51,7 +51,7 @@ function createAnalyticsService({ client, clock = () => new Date() } = {}) {
       .map(([category, count]) => ({ category, count, relatedSkill: skillForCategory(category) }));
 
     const skillProgress = skills.map((row) => ({
-      skillName: row.skill_name,
+      skillName: ({ 'javascript fundamentals': 'JavaScript Fundamentals', 'javascript async & apis': 'JavaScript Async & APIs', 'python fundamentals': 'Python Fundamentals', 'html & css foundations': 'HTML & CSS Foundations', 'node.js & express fundamentals': 'Node.js & Express Fundamentals' })[row.skill_name] || row.skill_name,
       estimatedProgress: Number(row.proficiency_score),
       sampleCount: row.sample_count,
       label: 'Estimated progress — not a measurement of ability.',

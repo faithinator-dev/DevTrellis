@@ -152,6 +152,7 @@
           enrol.textContent = path.enrolled ? 'Withdraw from path' : 'Enrol in path';
           enrol.className = 'btn ' + (path.enrolled ? 'btn--secondary' : 'btn--primary');
           showFeedback(path.enrolled ? 'You are now enrolled.' : 'You have withdrawn from this path.', 'success');
+          window.dispatchEvent(new CustomEvent('devtrellis:enrolment-changed'));
         } catch (error) { showFeedback(error.message); }
         finally { enrol.disabled = false; }
       });
