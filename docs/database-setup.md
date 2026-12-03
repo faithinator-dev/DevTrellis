@@ -24,6 +24,8 @@ Migrations live in `database/migrations/` and must be applied **in order**:
 | `004_seed_challenges.sql` | Five challenges per learning path (15 total) |
 | `005_progress_diagnostic_status.sql` | Adds the latest diagnostic outcome to each user's challenge progress |
 | `006_diagnostics_status.sql` | Stores the engine-reported status for standalone and submission diagnostics |
+| `007_supabase_security_hardening.sql` | Hardens Supabase trigger functions and RLS predicates |
+| `008_expand_learning_catalogue.sql` | Adds HTML & CSS Foundations and Node.js & Express Fundamentals |
 
 All files are **idempotent** — safe to run more than once:
 - Tables use `CREATE TABLE IF NOT EXISTS`
@@ -41,7 +43,7 @@ All files are **idempotent** — safe to run more than once:
 2. Go to **SQL Editor** (left sidebar).
 3. Click **New query**.
 4. Paste the contents of `001_initial_schema.sql` and click **Run**.
-5. Repeat for `002_rls_policies.sql`, `003_seed_learning_paths.sql`, `004_seed_challenges.sql`, `005_progress_diagnostic_status.sql`, and `006_diagnostics_status.sql`.
+5. Repeat for `002_rls_policies.sql`, `003_seed_learning_paths.sql`, `004_seed_challenges.sql`, `005_progress_diagnostic_status.sql`, and `006_diagnostics_status.sql`, `007_supabase_security_hardening.sql`, and `008_expand_learning_catalogue.sql`.
 6. Confirm in **Table Editor** that all tables are visible.
 
 ---
@@ -61,6 +63,8 @@ supabase db execute --file database/migrations/003_seed_learning_paths.sql
 supabase db execute --file database/migrations/004_seed_challenges.sql
 supabase db execute --file database/migrations/005_progress_diagnostic_status.sql
 supabase db execute --file database/migrations/006_diagnostics_status.sql
+supabase db execute --file database/migrations/007_supabase_security_hardening.sql
+supabase db execute --file database/migrations/008_expand_learning_catalogue.sql
 ```
 
 ---
@@ -79,13 +83,15 @@ psql "$DATABASE_URL" -f database/migrations/003_seed_learning_paths.sql
 psql "$DATABASE_URL" -f database/migrations/004_seed_challenges.sql
 psql "$DATABASE_URL" -f database/migrations/005_progress_diagnostic_status.sql
 psql "$DATABASE_URL" -f database/migrations/006_diagnostics_status.sql
+psql "$DATABASE_URL" -f database/migrations/007_supabase_security_hardening.sql
+psql "$DATABASE_URL" -f database/migrations/008_expand_learning_catalogue.sql
 ```
 
 ---
 
 ## Verifying the migration
 
-After running all six files, confirm:
+After running all eight files, confirm:
 
 ```sql
 -- Should list all 9 application tables
@@ -94,7 +100,7 @@ FROM information_schema.tables
 WHERE table_schema = 'public'
 ORDER BY table_name;
 
--- Should return 3 learning paths
+-- Should return 5 learning paths
 SELECT id, title, technology, difficulty FROM learning_paths ORDER BY order_index;
 
 -- Should return 15 challenges (5 per path)
