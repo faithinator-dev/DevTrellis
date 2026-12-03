@@ -81,7 +81,7 @@ npm test
 ```bash
 cd mobile
 flutter pub get
-flutter run
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000 --dart-define=SUPABASE_URL=https://YOUR-PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
 ```
 
 Target a connected device or emulator. The app connects to the server URL configured in `mobile/lib/core/api/api_client.dart`.
@@ -119,6 +119,9 @@ All required variables are documented in [`server/.env.example`](server/.env.exa
 | Database Schema | [`.kiro/specs/devtrellis/database-schema.md`](.kiro/specs/devtrellis/database-schema.md) |
 | API Contracts | [`.kiro/specs/devtrellis/api-contracts.md`](.kiro/specs/devtrellis/api-contracts.md) |
 | Database Setup | [`docs/database-setup.md`](docs/database-setup.md) |
+| Deployment | [`docs/deployment.md`](docs/deployment.md) |
+| Demo Script | [`docs/demo-script.md`](docs/demo-script.md) |
+| Flutter Setup | [`mobile/README.md`](mobile/README.md) |
 | Deployment Guide | [`docs/deployment.md`](docs/deployment.md) |
 
 ---
