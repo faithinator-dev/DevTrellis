@@ -1,5 +1,6 @@
 'use strict';
 const supabase = require('../../config/supabase');
+const { gradeQuiz } = require('./grading');
 const { AppError, NotFoundError, ForbiddenError } = require('../../middleware/errorHandler');
 function dependencyError(message){return new AppError(message,'DEPENDENCY_ERROR',502);}
 function createAssessmentService(client){
@@ -46,10 +47,8 @@ function createAssessmentService(client){
   if(!questions?.length) throw new AppError('This lesson does not have a published quiz yet.','QUIZ_NOT_READY',409);
   const expected=new Set(questions.map(q=>q.id));
   if(Object.keys(answers).length!==questions.length || Object.keys(answers).some(id=>!expected.has(id))) throw new AppError('Answer every question in this quiz before submitting.','INVALID_QUIZ_ANSWERS',400);
-  let correct=0;
-  const review=questions.map(q=>{const selected=answers[q.id];const isCorrect=selected===q.correct_option;if(isCorrect)correct++;return {questionId:q.id,selectedOption:selected,correctOption:q.correct_option,correct:isCorrect,explanation:q.explanation};});
-  const score=Math.round((correct/questions.length)*100);
-  const passed=score>=70;
+  const graded=gradeQuiz(questions,answers,70);
+  const {correctCount:correct,score,passed,review}=graded;
   const {data:attempts,error:aError}=await client.from('section_quiz_attempts').select('attempt_number').eq('user_id',userId).eq('section_id',sectionId).order('attempt_number',{ascending:false}).limit(1);
   if(aError) throw dependencyError('Unable to retrieve quiz attempt history.');
   const attemptNumber=(attempts?.[0]?.attempt_number||0)+1;
