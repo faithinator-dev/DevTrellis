@@ -2,7 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'api_client.dart';
 
 class AuthProvider extends ChangeNotifier {
-  AuthProvider(this.api) { restoreSession(); }
+  AuthProvider(this.api) {
+    api.onUnauthorized = sessionExpired;
+    restoreSession();
+  }
   final ApiClient api;
   bool isLoading = true;
   bool isAuthenticated = false;
