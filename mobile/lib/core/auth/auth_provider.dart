@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'api_client.dart';
+import '../api/api_client.dart';
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider(this.api) {
