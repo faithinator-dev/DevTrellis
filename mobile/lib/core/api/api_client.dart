@@ -34,7 +34,9 @@ class ApiClient {
   Future<String?> readAccessToken() => _storage.read(key: _accessKey);
   Future<void> saveTokens(String access, String? refresh) async {
     await _storage.write(key: _accessKey, value: access);
-    if (refresh != null && refresh.isNotEmpty) await _storage.write(key: _refreshKey, value: refresh);
+    if (refresh != null && refresh.isNotEmpty) {
+      await _storage.write(key: _refreshKey, value: refresh);
+    }
   }
   Future<void> clearTokens() async {
     await _storage.delete(key: _accessKey);
@@ -100,7 +102,9 @@ class ApiClient {
 
   Future<bool> _refreshSession() async {
     final refreshToken = await _storage.read(key: _refreshKey);
-    if (refreshToken == null || refreshToken.isEmpty || supabaseUrl.isEmpty || publishableKey.isEmpty) return false;
+    if (refreshToken == null || refreshToken.isEmpty || supabaseUrl.isEmpty || publishableKey.isEmpty) {
+      return false;
+    }
     try {
       final response = await _client.post(
         Uri.parse(supabaseUrl + '/auth/v1/token?grant_type=refresh_token'),

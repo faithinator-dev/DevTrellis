@@ -127,7 +127,25 @@ class _LearningScreenState extends State<LearningScreen>{
         const SizedBox(height:6),Text(p.description,style:const TextStyle(color:Colors.white70)),
         Row(children:[Text(p.challengeCount.toString()+' challenges',style:const TextStyle(color:Colors.white60)),const Spacer(),
           TextButton(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>PathDetailScreen(id:p.id))),child:const Text('Explore')),
-          FilledButton.tonal(onPressed:()async{try{final api=context.read<ApiClient>();if(p.enrolled){await api.delete('/api/v1/learning-paths/'+p.id+'/enrol');}else{await api.postMap('/api/v1/learning-paths/'+p.id+'/enrol',{});}if(mounted)setState(()=>future=load());}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}},child:Text(p.enrolled?'Withdraw':'Enrol')),
+          FilledButton.tonal(
+            onPressed: () async {
+              final api = context.read<ApiClient>();
+              final messenger = ScaffoldMessenger.of(context);
+              try {
+                if (p.enrolled) {
+                  await api.delete('/api/v1/learning-paths/${p.id}/enrol');
+                } else {
+                  await api.postMap('/api/v1/learning-paths/${p.id}/enrol', {});
+                }
+                if (!mounted) return;
+                setState(() => future = load());
+              } catch (e) {
+                if (!mounted) return;
+                messenger.showSnackBar(SnackBar(content: Text(e.toString())));
+              }
+            },
+            child: Text(p.enrolled ? 'Withdraw' : 'Enrol'),
+          ),
         ]),
       ])));}),
     ]);
@@ -179,7 +197,29 @@ class _SubmissionScreenState extends State<SubmissionScreen>{
       if(d.suggestedFix.isNotEmpty)...[const Section('Suggested fix'),Text(d.suggestedFix)],
       if(d.correctiveExample!=null)...[const Section('Corrective example'),SelectableText(d.correctiveExample!,style:const TextStyle(fontFamily:'monospace'))],
       Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('DIAGNOSTIC LIMITATION',style:TextStyle(color:Color(0xFF72C9F5),fontWeight:FontWeight.bold)),const SizedBox(height:6),Text(d.limitation)]))),
-      const SizedBox(height:12),FilledButton(onPressed:(sub.challengeStatus=='completed'||completed||busy)?null:()async{setState(()=>busy=true);try{await context.read<ApiClient>().patchMap('/api/v1/submissions/'+widget.id+'/complete',{});if(mounted)setState(()=>completed=true);}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}finally{if(mounted)setState(()=>busy=false);}},child:Text(completed||sub.challengeStatus=='completed'?'Challenge completed':busy?'Saving…':'Mark as complete')),
+      const SizedBox(height:12),
+      FilledButton(
+        onPressed: (sub.challengeStatus == 'completed' || completed || busy)
+            ? null
+            : () async {
+                final api = context.read<ApiClient>();
+                final messenger = ScaffoldMessenger.of(context);
+                setState(() => busy = true);
+                try {
+                  await api.patchMap('/api/v1/submissions/${widget.id}/complete', {});
+                  if (!mounted) return;
+                  setState(() => completed = true);
+                } catch (e) {
+                  if (!mounted) return;
+                  messenger.showSnackBar(SnackBar(content: Text(e.toString())));
+                } finally {
+                  if (mounted) setState(() => busy = false);
+                }
+              },
+        child: Text(completed || sub.challengeStatus == 'completed'
+            ? 'Challenge completed'
+            : busy ? 'Saving…' : 'Mark as complete'),
+      ),
     ]);
   }));
 }
@@ -194,7 +234,31 @@ class _DebugScreenState extends State<DebugScreen>{
     const SizedBox(height:10),TextField(controller:error,decoration:const InputDecoration(labelText:'Error message')),
     const SizedBox(height:10),TextField(controller:code,minLines:6,maxLines:10,style:const TextStyle(fontFamily:'monospace'),decoration:const InputDecoration(labelText:'Code snippet')),
     const SizedBox(height:10),TextField(controller:trace,minLines:3,maxLines:5,decoration:const InputDecoration(labelText:'Stack trace')),
-    const SizedBox(height:12),FilledButton(onPressed:busy?null:()async{if(code.text.trim().isEmpty&&error.text.trim().isEmpty&&trace.text.trim().isEmpty)return;setState(()=>busy=true);try{final r=await context.read<ApiClient>().postMap('/api/v1/diagnostics/analyze',{'language':language,'code':code.text,'errorMessage':error.text,'stackTrace':trace.text});setState(()=>result=DiagnosticResult.fromJson(r));}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}finally{if(mounted)setState(()=>busy=false);}},child:Text(busy?'Analysing…':'Analyse code')),
+    const SizedBox(height:12),
+    FilledButton(
+      onPressed: busy ? null : () async {
+        if (code.text.trim().isEmpty && error.text.trim().isEmpty && trace.text.trim().isEmpty) return;
+        final api = context.read<ApiClient>();
+        final messenger = ScaffoldMessenger.of(context);
+        setState(() => busy = true);
+        try {
+          final response = await api.postMap('/api/v1/diagnostics/analyze', {
+            'language': language,
+            'code': code.text,
+            'errorMessage': error.text,
+            'stackTrace': trace.text,
+          });
+          if (!mounted) return;
+          setState(() => result = DiagnosticResult.fromJson(response));
+        } catch (e) {
+          if (!mounted) return;
+          messenger.showSnackBar(SnackBar(content: Text(e.toString())));
+        } finally {
+          if (mounted) setState(() => busy = false);
+        }
+      },
+      child: Text(busy ? 'Analysing…' : 'Analyse code'),
+    ),
     if(result!=null)...[const Section('Result'),Status(result!.status),Text(result!.explanation),if(result!.suggestedFix.isNotEmpty)Text(result!.suggestedFix),const Section('Diagnostic limitation'),Text(result!.limitation)],
   ]);
 }
