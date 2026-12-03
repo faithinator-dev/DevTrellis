@@ -207,8 +207,110 @@ class _ProgressScreenState extends State<ProgressScreen>{
 class HistoryScreen extends StatefulWidget{const HistoryScreen({super.key});@override State<HistoryScreen> createState()=>_HistoryScreenState();}
 class _HistoryScreenState extends State<HistoryScreen>{late Future<ApiPage> future;@override void initState(){super.initState();future=context.read<ApiClient>().getPage('/api/v1/diagnostics/history?page=1&limit=30');}@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Diagnostic history')),body:FutureBuilder<ApiPage>(future:future,builder:(context,s){if(s.hasError)return ErrorPanel(s.error.toString());if(!s.hasData)return const Loading();if(s.data!.items.isEmpty)return const Empty('No diagnostics saved yet.');return ListView(padding:const EdgeInsets.all(16),children:s.data!.items.map((r)=>Card(child:ListTile(title:Text(r['language']?.toString()??'Analysis'),subtitle:Text(r['explanation']?.toString()??''),trailing:Status(r['diagnosticStatus']?.toString()??'unknown')))).toList());}));}
 
-class ReviewScreen extends StatefulWidget{const ReviewScreen({super.key});@override State<ReviewScreen> createState()=>_ReviewScreenState();}
-class _ReviewScreenState extends State<ReviewScreen>{final code=TextEditingController();String language='javascript';bool busy=false;Map<String,dynamic>? review;@override void dispose(){code.dispose();super.dispose();}@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Code review')),body:ListView(padding:const EdgeInsets.all(16),children:[const Section('Review your code'),DropdownButtonFormField<String>(value:language,items:const[DropdownMenuItem(value:'javascript',child:Text('JavaScript')),DropdownMenuItem(value:'python',child:Text('Python')),DropdownMenuItem(value:'dart',child:Text('Dart')),DropdownMenuItem(value:'php',child:Text('PHP'))],onChanged:(v)=>setState(()=>language=v??'javascript')),const SizedBox(height:10),TextField(controller:code,minLines:8,maxLines:14,style:const TextStyle(fontFamily:'monospace'),decoration:const InputDecoration(labelText:'Code to review')),const SizedBox(height:12),FilledButton(onPressed:busy?null:()async{setState(()=>busy=true);try{review=await context.read<ApiClient>().postMap('/api/v1/reviews',{'language':language,'sourceCode':code.text});}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}finally{if(mounted)setState(()=>busy=false);}},child:Text(busy?'Reviewing…':'Review code')),if(review!=null)...['readabilityNotes','detectedPatterns','maintainabilityNotes','securityWarnings','improvementSuggestions'].map((k)=>Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(k,style:const TextStyle(fontWeight:FontWeight.bold)),...(review![k] as List? ?? const[]).map((v)=>Text(v is Map?(v['message']?.toString()??v.toString()):v.toString()))]))))]));}
+class ReviewScreen extends StatefulWidget {
+  const ReviewScreen({super.key});
+  @override
+  State<ReviewScreen> createState() => _ReviewScreenState();
+}
+
+class _ReviewScreenState extends State<ReviewScreen> {
+  final code = TextEditingController();
+  String language = 'javascript';
+  bool busy = false;
+  Map<String, dynamic>? review;
+
+  @override
+  void dispose() {
+    code.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    if (code.text.trim().isEmpty) return;
+    setState(() => busy = true);
+    try {
+      review = await context.read<ApiClient>().postMap('/api/v1/reviews', {
+        'language': language,
+        'sourceCode': code.text,
+      });
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sections = <Widget>[];
+    if (review != null) {
+      const keys = [
+        'readabilityNotes',
+        'detectedPatterns',
+        'maintainabilityNotes',
+        'securityWarnings',
+        'improvementSuggestions',
+      ];
+      for (final key in keys) {
+        final findings = review![key] as List? ?? const [];
+        sections.add(Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(key, style: const TextStyle(fontWeight: FontWeight.bold)),
+                if (findings.isEmpty) const Text('No findings in this category.'),
+                ...findings.map((value) => Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(value is Map
+                    ? (value['message']?.toString() ?? value.toString())
+                    : value.toString()),
+                )),
+              ],
+            ),
+          ),
+        ));
+      }
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Code review')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Section('Review your code'),
+          DropdownButtonFormField<String>(
+            initialValue: language,
+            items: const [
+              DropdownMenuItem(value: 'javascript', child: Text('JavaScript')),
+              DropdownMenuItem(value: 'python', child: Text('Python')),
+              DropdownMenuItem(value: 'dart', child: Text('Dart')),
+              DropdownMenuItem(value: 'php', child: Text('PHP')),
+            ],
+            onChanged: (value) => setState(() => language = value ?? 'javascript'),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: code,
+            minLines: 8,
+            maxLines: 14,
+            style: const TextStyle(fontFamily: 'monospace'),
+            decoration: const InputDecoration(labelText: 'Code to review'),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: busy ? null : submit,
+            child: Text(busy ? 'Reviewing…' : 'Review code'),
+          ),
+          ...sections,
+        ],
+      ),
+    );
+  }
+}
 
 class AnalyticsScreen extends StatelessWidget{const AnalyticsScreen({super.key});@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Analytics')),body:FutureBuilder<Map<String,dynamic>>(future:context.read<ApiClient>().getMap('/api/v1/analytics/overview'),builder:(context,s){if(s.hasError)return ErrorPanel(s.error.toString());if(!s.hasData)return const Loading();final d=AnalyticsOverview.fromJson(s.data!);return ListView(padding:const EdgeInsets.all(16),children:[Metric('Completed',d.completed.toString()),Metric('Submissions',d.submissions.toString()),Metric('Streak',d.streak.toString()+' days'),const Section('Top error categories'),...d.topErrorCategories.map((v)=>ListTile(title:Text(v['category']?.toString()??'unknown'),subtitle:Text(v['relatedSkill']?.toString()??'General'),trailing:Text((v['count']??0).toString()))),const Section('Estimated skill progress'),...d.skillProgress.map((v)=>ListTile(title:Text(v['skillName']?.toString()??'General'),subtitle:Text(v['label']?.toString()??'Estimated progress'),trailing:Text((((v['estimatedProgress'] as num?)?.toDouble()??0)*100).round().toString()+'%'))),Text(d.recommendation)]);});}}
 
