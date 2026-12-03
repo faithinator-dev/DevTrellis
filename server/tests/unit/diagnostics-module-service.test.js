@@ -77,7 +77,7 @@ function makeClient({ insertError = null, historyRows = [], historyError = null,
   return client;
 }
 
-test('analyze persists the engine result under the authenticated user and updates skill progress', async () => {
+test('analyze persists the diagnostic result without changing assessed skill progress', async () => {
   const client = makeClient();
   const skillCalls = [];
   const engine = {
@@ -116,10 +116,10 @@ test('analyze persists the engine result under the authenticated user and update
   assert.equal(result.id, diagnosticId);
   assert.equal(result.diagnosticStatus, 'issues_found');
   assert.ok(result.diagnosticLimitation);
-  assert.equal(result.skillUpdate.estimatedProgress, 0.4);
+  assert.equal(result.skillUpdate, undefined);
   assert.equal(client.calls[0].payload.user_id, userId);
   assert.equal(client.calls[0].payload.diagnostic_status, 'issues_found');
-  assert.deepEqual(skillCalls, [[userId, 'javascript', 0]]);
+  assert.deepEqual(skillCalls, []);
 });
 
 test('analyze converts an unexpected engine exception into a persisted analysis_failed result', async () => {
@@ -127,7 +127,6 @@ test('analyze converts an unexpected engine exception into a persisted analysis_
   const service = createDiagnosticsService({
     client,
     engine: { analyze: async () => { throw new Error('internal details'); } },
-    skills: { resultScore: () => 0.5, updateScore: async () => null },
   });
 
   const result = await service.analyze(userId, { language: 'python', errorMessage: 'SyntaxError' });
@@ -141,7 +140,6 @@ test('analyze fails safely when the diagnostic record cannot be persisted', asyn
   const service = createDiagnosticsService({
     client,
     engine: { analyze: async () => ({ diagnostic_status: 'clean' }) },
-    skills: {},
   });
 
   await assert.rejects(
@@ -153,7 +151,7 @@ test('analyze fails safely when the diagnostic record cannot be persisted', asyn
 test('history is paginated and always scoped to the authenticated user', async () => {
   const row = makeRow();
   const client = makeClient({ historyRows: [row], count: 21 });
-  const service = createDiagnosticsService({ client, engine: {}, skills: {} });
+  const service = createDiagnosticsService({ client, engine: {} });
 
   const result = await service.history(userId, {
     page: 2, limit: 10, language: 'JavaScript', diagnosticStatus: 'issues_found',

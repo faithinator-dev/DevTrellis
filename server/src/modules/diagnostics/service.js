@@ -2,7 +2,6 @@
 
 const supabase = require('../../config/supabase');
 const diagnosticsEngine = require('../../services/diagnosticsEngine');
-const skillService = require('../../services/skillService');
 const { AppError } = require('../../middleware/errorHandler');
 
 const VALID_STATUSES = new Set(['clean', 'issues_found', 'analysis_failed']);
@@ -52,7 +51,6 @@ function mapDiagnostic(row) {
 function createDiagnosticsService({
   client,
   engine = diagnosticsEngine,
-  skills = skillService,
 } = {}) {
   if (typeof client?.from !== 'function') {
     throw new TypeError('A Supabase client is required');
@@ -104,19 +102,9 @@ function createDiagnosticsService({
       throw dependencyError('Unable to save diagnostic results.');
     }
 
-    // Skill progress is supplementary. A scoring failure must not discard a
-    // diagnostic result that has already been persisted successfully.
-    let skillUpdate = null;
-    try {
-      const score = typeof skills.resultScore === 'function'
-        ? skills.resultScore(result.diagnostic_status)
-        : result.diagnostic_status;
-      skillUpdate = await skills.updateScore(userId, language, score);
-    } catch {
-      skillUpdate = null;
-    }
-
-    return { ...mapDiagnostic(row), skillUpdate };
+    // Diagnostics are not a learning assessment. Only section quiz results
+    // are allowed to update named skill proficiency records.
+    return mapDiagnostic(row);
   }
 
   async function history(userId, filters) {

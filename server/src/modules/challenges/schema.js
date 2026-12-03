@@ -11,7 +11,7 @@ const listChallengesQuerySchema = z.object({
 }).strict();
 
 const challengeParamsSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(), // PostgreSQL accepts the UUID-shaped deterministic seed IDs used by this project.
 }).strict();
 
 module.exports = { listChallengesQuerySchema, challengeParamsSchema };

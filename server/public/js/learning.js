@@ -122,10 +122,17 @@
     const challengeList = root.querySelector('[data-challenge-list]');
     detail.setAttribute('aria-busy', 'true');
     try {
-      const [path, challengeResult] = await Promise.all([
-        api('/api/v1/learning-paths/' + encodeURIComponent(id)),
-        api('/api/v1/challenges?learningPathId=' + encodeURIComponent(id) + '&limit=100'),
-      ]);
+      // Load the path independently so a challenge-list failure does not hide
+      // the entire learning path page.
+      const path = await api('/api/v1/learning-paths/' + encodeURIComponent(id));
+      let challengeResult;
+      let challengeLoadError = null;
+      try {
+        challengeResult = await api('/api/v1/challenges?learningPathId=' + encodeURIComponent(id) + '&limit=100');
+      } catch (error) {
+        challengeLoadError = error;
+        challengeResult = { data: [] };
+      }
       detail.replaceChildren();
       const header = node('header', 'path-hero card');
       const badges = node('div', 'learning-card__top');
@@ -159,7 +166,15 @@
       const challenges = Array.isArray(challengeResult.data) ? challengeResult.data : [];
       root.querySelector('[data-challenge-count]').textContent = challenges.length + ' challenges';
       challengeList.replaceChildren();
-      if (!challenges.length) challengeList.append(node('p', 'empty-state', 'No published challenges are available in this path yet.'));
+      if (challengeLoadError) {
+        const message = node('p', 'empty-state', 'The path loaded, but its challenges could not be retrieved: ' + challengeLoadError.message);
+        const retry = node('button', 'btn btn--secondary', 'Retry challenges');
+        retry.type = 'button';
+        retry.addEventListener('click', () => loadPathDetail());
+        challengeList.append(message, retry);
+      } else if (!challenges.length) {
+        challengeList.append(node('p', 'empty-state', 'No published challenges are available in this path yet.'));
+      }
       challenges.forEach((challenge, index) => {
         const item = node('article', 'challenge-row');
         const number = node('span', 'challenge-row__number', String(index + 1).padStart(2, '0'));
