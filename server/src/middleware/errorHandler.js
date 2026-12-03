@@ -72,6 +72,8 @@ const ERROR_CODE_MAP = {
   ForbiddenError:   'FORBIDDEN',
   NotFoundError:    'NOT_FOUND',
   ConflictError:    'CONFLICT',
+  QUIZ_NOT_READY: 'QUIZ_NOT_READY',
+  INVALID_QUIZ_ANSWERS: 'INVALID_QUIZ_ANSWERS',
   AIUnavailableError: 'AI_UNAVAILABLE',
 };
 
