@@ -31,4 +31,4 @@ flutter build apk --release \
   --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
 ~~~
 
-The publishable key is designed for client use; never provide the Supabase service-role key to the Flutter app. Submitted source is sent to the diagnostics API as text and is not executed by the server.
+The publishable key is designed for client use; never provide the Supabase service-role key to the Flutter app. The app retries one expired access token using the stored refresh token, then clears the session and requires sign-in if refresh fails. Submitted source is sent to the diagnostics API as text and is not executed by the server.
