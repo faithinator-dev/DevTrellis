@@ -39,7 +39,8 @@
     if (response.status === 204) return null;
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error?.message || 'The request could not be completed.');
-    return payload.data ?? payload;
+    // Preserve paginated envelopes (data + meta); unwrap single-resource envelopes.
+    return Array.isArray(payload.data) && payload.meta ? payload : (payload.data ?? payload);
   }
   function idFromPath() {
     const parts = window.location.pathname.split('/').filter(Boolean);

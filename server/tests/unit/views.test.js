@@ -171,6 +171,56 @@ describe('web layout', () => {
     assert.match(styles.body, /@media \(max-width: 640px\)/);
   });
 
+  it('renders debugging, review, progress and analytics pages with their assets', async () => {
+    const routes = [
+      ['/debug', /data-workspace-page="debug"/],
+      ['/diagnostic-history', /data-workspace-page="history"/],
+      ['/review', /data-workspace-page="review"/],
+      ['/progress', /data-workspace-page="progress"/],
+      ['/analytics', /data-workspace-page="analytics"/],
+    ];
+    for (const [path, marker] of routes) {
+      const response = await get(server, path);
+      assert.equal(response.status, 200, 'Expected ' + path + ' to render');
+      assert.match(response.body, marker);
+      assert.match(response.body, /workspace-tools\.css/);
+      assert.match(response.body, /workspace-tools\.js/);
+    }
+    const script = await get(server, '/js/workspace-tools.js');
+    assert.equal(script.status, 200);
+    assert.match(script.body, /diagnostics\/analyze/);
+    assert.match(script.body, /api\/v1\/reviews/);
+    assert.match(script.body, /diagnosticLimitation/);
+    const styles = await get(server, '/css/workspace-tools.css');
+    assert.equal(styles.status, 200);
+    assert.match(styles.body, /diagnostic-disclaimer/);
+  });
+
+  it('renders debugging, review, progress and analytics pages with their assets', async () => {
+    const routes = [
+      ['/debug', /data-workspace-page="debug"/],
+      ['/diagnostic-history', /data-workspace-page="history"/],
+      ['/review', /data-workspace-page="review"/],
+      ['/progress', /data-workspace-page="progress"/],
+      ['/analytics', /data-workspace-page="analytics"/],
+    ];
+    for (const [path, marker] of routes) {
+      const response = await get(server, path);
+      assert.equal(response.status, 200, 'Expected ' + path + ' to render');
+      assert.match(response.body, marker);
+      assert.match(response.body, /workspace-tools\.css/);
+      assert.match(response.body, /workspace-tools\.js/);
+    }
+    const script = await get(server, '/js/workspace-tools.js');
+    assert.equal(script.status, 200);
+    assert.match(script.body, /diagnostics\/analyze/);
+    assert.match(script.body, /api\/v1\/reviews/);
+    assert.match(script.body, /diagnosticLimitation/);
+    const styles = await get(server, '/css/workspace-tools.css');
+    assert.equal(styles.status, 200);
+    assert.match(styles.body, /diagnostic-disclaimer/);
+  });
+
   it('preserves the JSON 404 contract for unknown routes', async () => {
     const response = await get(server, '/this-route-does-not-exist');
     assert.equal(response.status, 404);

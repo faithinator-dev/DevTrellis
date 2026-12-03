@@ -1,0 +1,10 @@
+<section class="workspace" data-workspace-page="debug">
+<header class="workspace-heading"><div><span class="eyebrow">DEBUGGING WORKSPACE</span><h1>Understand the error<span class="text-brand">.</span></h1><p class="workspace-subtitle">Share code, an error message, or a stack trace. DevTrellis checks known patterns and explains possible next steps.</p></div><a class="btn btn--secondary" href="/diagnostic-history">View history</a></header>
+<p class="workspace-feedback" data-feedback role="status" aria-live="polite" hidden></p>
+<form class="card tool-form" data-debug-form><div class="form-grid">
+<label class="form-field"><span class="form-label">Programming language</span><select class="form-control" name="language"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="dart">Dart</option></select></label>
+<label class="form-field"><span class="form-label">Error message <span class="muted-inline">(optional)</span></span><input class="form-control" name="errorMessage" maxlength="10000" placeholder="TypeError: Cannot read properties of undefined"></label>
+<label class="form-field form-field--full"><span class="form-label">Code snippet</span><textarea class="form-control code-input" name="code" rows="10" maxlength="50000" spellcheck="false" placeholder="Paste relevant code…"></textarea><span class="field-hint">Up to 50,000 characters. Code is analysed as text and never executed.</span></label>
+<label class="form-field form-field--full"><span class="form-label">Stack trace <span class="muted-inline">(optional)</span></span><textarea class="form-control" name="stackTrace" rows="4" maxlength="20000" placeholder="Paste stack trace…"></textarea></label>
+</div><div class="tool-form__actions"><span class="field-hint">Rule-based analysis works without an AI key.</span><button class="btn btn--primary" type="submit" data-submit>Analyse code</button></div></form>
+<section class="tool-output" data-debug-result aria-live="polite"></section></section>
