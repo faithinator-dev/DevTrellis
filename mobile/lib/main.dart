@@ -189,7 +189,7 @@ class _DebugScreenState extends State<DebugScreen>{
   @override void dispose(){code.dispose();error.dispose();trace.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(16),children:[
     Text('Debug with context.',style:Theme.of(context).textTheme.headlineSmall),const Text('Code is analysed as text and never executed.',style:TextStyle(color:Colors.white70)),
-    const Section('Language'),DropdownButtonFormField<String>(value:language,items:const[DropdownMenuItem(value:'javascript',child:Text('JavaScript')),DropdownMenuItem(value:'python',child:Text('Python')),DropdownMenuItem(value:'dart',child:Text('Dart'))],onChanged:(v)=>setState(()=>language=v??'javascript')),
+    const Section('Language'),DropdownButtonFormField<String>(initialValue:language,items:const[DropdownMenuItem(value:'javascript',child:Text('JavaScript')),DropdownMenuItem(value:'python',child:Text('Python')),DropdownMenuItem(value:'dart',child:Text('Dart'))],onChanged:(v)=>setState(()=>language=v??'javascript')),
     const SizedBox(height:10),TextField(controller:error,decoration:const InputDecoration(labelText:'Error message')),
     const SizedBox(height:10),TextField(controller:code,minLines:6,maxLines:10,style:const TextStyle(fontFamily:'monospace'),decoration:const InputDecoration(labelText:'Code snippet')),
     const SizedBox(height:10),TextField(controller:trace,minLines:3,maxLines:5,decoration:const InputDecoration(labelText:'Stack trace')),
