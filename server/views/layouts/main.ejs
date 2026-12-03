@@ -22,6 +22,7 @@
   <% if (page === 'pages/dashboard') { %><script src="/js/dashboard.js" defer></script><% } %>
   <% if (page === 'pages/profile') { %><script src="/js/profile.js" defer></script><% } %>
   <% if (['pages/learning-paths','pages/learning-path-detail','pages/challenge-detail','pages/submission-result'].includes(page)) { %><script src="/js/learning.js" defer></script><% } %>
+  <% if (page === 'pages/learning-path-detail') { %><script src="/js/assessments.js" defer></script><% } %>
   <% if (['pages/debug','pages/diagnostic-history','pages/review','pages/progress','pages/analytics'].includes(page)) { %><script src="/js/workspace-tools.js" defer></script><% } %>
 </head>
 <body>
