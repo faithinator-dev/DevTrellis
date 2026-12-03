@@ -121,6 +121,7 @@ All required variables are documented in [`server/.env.example`](server/.env.exa
 | Database Setup | [`docs/database-setup.md`](docs/database-setup.md) |
 | Deployment | [`docs/deployment.md`](docs/deployment.md) |
 | Demo Script | [`docs/demo-script.md`](docs/demo-script.md) |
+| Submission Checklist | [`docs/submission-checklist.md`](docs/submission-checklist.md) |
 | Flutter Setup | [`mobile/README.md`](mobile/README.md) |
 | Deployment Guide | [`docs/deployment.md`](docs/deployment.md) |
 
