@@ -1,0 +1,196 @@
+/* DevTrellis TechnoWeen '26 — dark cyber-Halloween visual layer */
+:root {
+  --color-brand: #a78bfa;
+  --color-brand-hover: #c4b5fd;
+  --color-brand-active: #8b5cf6;
+  --color-accent: #c7f36b;
+  --color-bg: #090910;
+  --color-bg-elevated: #10101a;
+  --color-surface: #151522;
+  --color-surface-raised: #1d1b2b;
+  --color-surface-hover: #29243a;
+  --color-border: #343047;
+  --color-border-strong: #514765;
+  --color-text: #f7f4ff;
+  --color-text-secondary: #c8c1d8;
+  --color-text-muted: #9890aa;
+  --color-success: #b8ed68;
+  --color-warning: #ffad5c;
+  --focus-ring: 0 0 0 3px rgb(199 243 107 / 30%);
+  --shadow-glow-violet: 0 0 34px rgb(139 92 246 / 16%);
+  --shadow-glow-orange: 0 0 28px rgb(255 133 66 / 12%);
+}
+html {
+  scrollbar-color: #66518a #090910;
+  background: var(--color-bg);
+}
+body {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgb(116 64 181 / 15%), transparent 34rem),
+    radial-gradient(ellipse at 88% 18%, rgb(255 112 54 / 9%), transparent 28rem),
+    linear-gradient(180deg, #090910 0%, #0d0b16 52%, #090910 100%);
+}
+.site-header {
+  border-bottom-color: rgb(167 139 250 / 22%);
+  background: rgb(9 9 16 / 88%);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 24%);
+}
+.site-brand { letter-spacing: -.055em; }
+.site-brand__mark {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(199 243 107 / 45%);
+  border-radius: 10px;
+  background: linear-gradient(145deg, #a78bfa, #6d28d9);
+  color: #100c1b;
+  box-shadow: 0 0 20px rgb(167 139 250 / 30%);
+}
+.site-brand__mark::after {
+  position: absolute;
+  right: -5px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #c7f36b;
+  content: "";
+  filter: blur(1px);
+}
+.site-nav__link[aria-current="page"],
+.site-nav__link:hover { color: var(--color-accent); }
+.site-main { position: relative; isolation: isolate; }
+.site-main::before {
+  position: fixed;
+  z-index: -1;
+  inset: 4.5rem 0 0;
+  background-image:
+    linear-gradient(rgb(167 139 250 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(167 139 250 / 4%) 1px, transparent 1px);
+  background-size: 42px 42px;
+  content: "";
+  mask-image: linear-gradient(to bottom, black, transparent 82%);
+  pointer-events: none;
+}
+.hero {
+  position: relative;
+  max-width: 64rem;
+  padding: clamp(2.5rem, 7vw, 5.5rem) clamp(1rem, 4vw, 3rem);
+  border: 1px solid rgb(167 139 250 / 22%);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(139 92 246 / 19%), transparent 62%),
+    linear-gradient(145deg, rgb(24 20 39 / 96%), rgb(13 12 22 / 96%));
+  box-shadow: var(--shadow-glow-violet), inset 0 1px rgb(255 255 255 / 5%);
+}
+.hero::before {
+  position: absolute;
+  top: 0;
+  left: 12%;
+  width: 76%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c7f36b, #a78bfa, transparent);
+  content: "";
+  opacity: .85;
+}
+.hero__eyebrow { margin-bottom: var(--space-8); }
+.hero__eyebrow .badge {
+  border-color: rgb(199 243 107 / 35%);
+  background: rgb(199 243 107 / 8%);
+  color: var(--color-accent);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  max-width: 54rem;
+  font-size: clamp(2.7rem, 7.5vw, 5.8rem);
+  letter-spacing: -.065em;
+  line-height: .99;
+  text-wrap: balance;
+}
+.hero h1 .text-brand {
+  color: #c4b5fd;
+  text-shadow: 0 0 32px rgb(167 139 250 / 34%);
+}
+.hero__description { max-width: 44rem; }
+.hero__actions .btn--primary {
+  border-color: rgb(199 243 107 / 60%);
+  background: linear-gradient(115deg, #c7f36b, #a7d94c);
+  color: #15120b;
+  box-shadow: 0 0 24px rgb(199 243 107 / 18%);
+}
+.hero__actions .btn--primary:hover {
+  background: #d8ff8a;
+  box-shadow: 0 0 32px rgb(199 243 107 / 30%);
+}
+.hero__actions .btn--secondary {
+  border-color: rgb(167 139 250 / 42%);
+  background: rgb(167 139 250 / 9%);
+}
+.hero__note { color: #aaa1bd; }
+.section-heading > span,
+.closing-panel > div > span {
+  color: var(--color-accent);
+  letter-spacing: .16em;
+}
+.section-heading h2 { text-wrap: balance; }
+.feature-card {
+  position: relative;
+  overflow: hidden;
+  border-color: rgb(167 139 250 / 20%);
+  background: linear-gradient(145deg, rgb(25 22 39 / 96%), rgb(17 16 27 / 96%));
+  box-shadow: var(--shadow-glow-violet);
+}
+.feature-card::after {
+  position: absolute;
+  right: -2.5rem;
+  bottom: -3rem;
+  width: 8rem;
+  height: 8rem;
+  border: 1px solid rgb(255 137 72 / 20%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 14px rgb(255 137 72 / 3%), 0 0 0 28px rgb(167 139 250 / 3%);
+  content: "";
+  pointer-events: none;
+}
+.feature-card__number { color: var(--color-accent); }
+.feature-card h3 { position: relative; z-index: 1; }
+.closing-panel {
+  border-color: rgb(255 143 79 / 28%);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgb(255 133 66 / 12%), transparent 50%),
+    linear-gradient(120deg, #191426, #11101b);
+  box-shadow: var(--shadow-glow-orange);
+}
+.card {
+  border-color: rgb(167 139 250 / 18%);
+  background: linear-gradient(145deg, #191726, #14131f);
+}
+.btn--primary {
+  background: linear-gradient(115deg, #b8a4ff, #9274ec);
+}
+.btn--primary:hover { background: #c4b5fd; }
+.btn--outline { border-color: #a78bfa; color: #c4b5fd; }
+.badge--brand {
+  border-color: rgb(167 139 250 / 40%);
+  background: rgb(167 139 250 / 12%);
+  color: #d2c5ff;
+}
+.form-control:focus { border-color: var(--color-accent); }
+::selection { background: rgb(199 243 107 / 30%); color: #fff; }
+@media (max-width: 760px) {
+  .hero { border-radius: 20px; padding-block: 2.75rem; }
+  .site-main::before { background-size: 30px 30px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero { animation: techno-hero-arrive 650ms cubic-bezier(.2,.8,.2,1) both; }
+  .feature-card { transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease; }
+  .feature-card:hover {
+    transform: translateY(-4px);
+    border-color: rgb(199 243 107 / 38%);
+    box-shadow: 0 12px 38px rgb(139 92 246 / 17%);
+  }
+}
+@keyframes techno-hero-arrive {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

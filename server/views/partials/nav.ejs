@@ -3,10 +3,10 @@
     <a class="site-brand" href="/" aria-label="DevTrellis home">
       <span class="site-brand__mark" aria-hidden="true">D</span>
       <span>Dev<span class="text-brand">Trellis</span></span>
+      <span class="badge badge--brand">TECHNOWEEN ’26</span>
     </a>
-
     <nav class="site-nav" aria-label="Main navigation">
-      <a class="site-nav__link" href="/" aria-current="page">Home</a>
+      <a class="site-nav__link" href="/">Home</a>
       <a class="site-nav__link" href="/learning-paths">Learn</a>
       <a class="site-nav__link" href="/debug">Debug</a>
       <a class="site-nav__link" href="/review">Review</a>
@@ -15,7 +15,6 @@
       <a class="site-nav__link" href="/#features">Features</a>
       <a class="site-nav__link" href="/#how-it-works">How it works</a>
     </nav>
-
     <div class="site-header__actions" data-auth-nav-guest>
       <a class="btn btn--ghost btn--sm" href="/login">Log in</a>
       <a class="btn btn--primary btn--sm" href="/register">Get started</a>
@@ -25,40 +24,19 @@
       <a class="btn btn--ghost btn--sm" href="/profile">Profile</a>
       <button class="btn btn--ghost btn--sm" type="button" data-auth-logout>Log out</button>
     </div>
-
-    <button
-      class="mobile-menu-toggle"
-      type="button"
-      aria-label="Open navigation"
-      aria-expanded="false"
-      aria-controls="mobile-navigation"
-      data-mobile-menu-open
-    >
-      <span></span>
-      <span></span>
-      <span></span>
+    <button class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-navigation" data-mobile-menu-open>
+      <span></span><span></span><span></span>
     </button>
   </div>
-
   <div class="mobile-nav-layer" data-mobile-menu-layer hidden>
     <button class="mobile-nav-backdrop" type="button" aria-label="Close navigation" data-mobile-menu-close></button>
-    <aside
-      class="mobile-nav"
-      id="mobile-navigation"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="mobile-navigation-title"
-      tabindex="-1"
-    >
+    <aside class="mobile-nav" id="mobile-navigation" role="dialog" aria-modal="true" aria-labelledby="mobile-navigation-title" tabindex="-1">
       <div class="mobile-nav__header">
-        <span class="mobile-nav__title" id="mobile-navigation-title">Menu</span>
-        <button class="mobile-nav__close" type="button" aria-label="Close navigation" data-mobile-menu-close>
-          <span aria-hidden="true">&times;</span>
-        </button>
+        <span class="mobile-nav__title" id="mobile-navigation-title">TechnoWeen Menu</span>
+        <button class="mobile-nav__close" type="button" aria-label="Close navigation" data-mobile-menu-close><span aria-hidden="true">&times;</span></button>
       </div>
-
       <nav class="mobile-nav__links" aria-label="Mobile navigation">
-        <a class="mobile-nav__link" href="/" aria-current="page">Home</a>
+        <a class="mobile-nav__link" href="/">Home</a>
         <a class="mobile-nav__link" href="/learning-paths">Learn</a>
         <a class="mobile-nav__link" href="/debug">Debug</a>
         <a class="mobile-nav__link" href="/review">Review</a>
@@ -67,7 +45,6 @@
         <a class="mobile-nav__link" href="/#features">Features</a>
         <a class="mobile-nav__link" href="/#how-it-works">How it works</a>
       </nav>
-
       <div class="mobile-nav__actions" data-mobile-auth-nav-guest>
         <a class="btn btn--ghost btn--block" href="/login">Log in</a>
         <a class="btn btn--primary btn--block" href="/register">Get started</a>
