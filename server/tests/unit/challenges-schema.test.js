@@ -50,7 +50,8 @@ test('challenge query rejects invalid filters, pagination and unknown fields', (
   assert.equal(listChallengesQuerySchema.safeParse({ userId: 'other-user' }).success, false);
 });
 
-test('challenge id parameter must be a UUID', () => {
+test('challenge id parameter accepts PostgreSQL UUID-shaped seeded identifiers', () => {
   assert.equal(challengeParamsSchema.safeParse({ id: 'invalid' }).success, false);
   assert.equal(challengeParamsSchema.safeParse({ id: '550e8400-e29b-41d4-a716-446655440000' }).success, true);
+  assert.equal(challengeParamsSchema.safeParse({ id: 'c0000001-0001-0001-0001-000000000001' }).success, true);
 });
