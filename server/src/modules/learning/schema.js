@@ -9,8 +9,10 @@ const listLearningPathsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
 }).strict();
 
+// PostgreSQL accepts UUID-shaped identifiers even when deterministic seed
+// values do not use RFC 4122 variant/version bits. Validate the DB UUID shape.
 const learningPathParamsSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
 }).strict();
 
 module.exports = { listLearningPathsQuerySchema, learningPathParamsSchema };
