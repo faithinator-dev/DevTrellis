@@ -35,6 +35,14 @@ test('challenge query accepts all documented filters', () => {
   });
 });
 
+test('challenge query accepts seeded PostgreSQL learning path identifiers', () => {
+  const result = listChallengesQuerySchema.safeParse({
+    learningPathId: 'a1b2c3d4-0001-0001-0001-000000000001',
+  });
+  assert.equal(result.success, true);
+  assert.equal(result.data.learningPathId, 'a1b2c3d4-0001-0001-0001-000000000001');
+});
+
 test('challenge query rejects invalid filters, pagination and unknown fields', () => {
   assert.equal(listChallengesQuerySchema.safeParse({ difficulty: 'expert' }).success, false);
   assert.equal(listChallengesQuerySchema.safeParse({ page: '0' }).success, false);
