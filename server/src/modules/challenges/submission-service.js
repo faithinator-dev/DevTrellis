@@ -2,7 +2,6 @@
 
 const supabase = require('../../config/supabase');
 const diagnosticsEngine = require('../../services/diagnosticsEngine');
-const skillService = require('../../services/skillService');
 const {
   AppError, ForbiddenError, NotFoundError,
 } = require('../../middleware/errorHandler');
@@ -61,7 +60,6 @@ function mapSubmission(row, diagnostic = null, includeCode = false) {
 function createSubmissionService({
   client,
   engine = diagnosticsEngine,
-  skills = skillService,
   timeoutMs = SUBMISSION_TIMEOUT_MS,
 } = {}) {
   if (typeof client?.from !== 'function') throw new TypeError('A Supabase client is required');
@@ -200,17 +198,9 @@ function createSubmissionService({
     }, { onConflict: 'user_id,challenge_id' });
     if (progressError) throw dependencyError('Submission was saved but progress could not be updated.');
 
-    // A skill-service failure must not discard the already persisted submission.
-    let skillUpdate = null;
-    try {
-      const score = typeof skills.resultScore === 'function' ? skills.resultScore(diagnosticStatus) : diagnosticStatus;
-      skillUpdate = await skills.updateScore(userId, challenge.technology || input.language, score);
-    } catch {
-      skillUpdate = null;
-    }
 
     const mapped = mapSubmission(updated, diagnosticRow);
-    return { ...mapped, diagnostic: mapDiagnostic(diagnosticRow), skillUpdate };
+    return { ...mapped, diagnostic: mapDiagnostic(diagnosticRow) };
   }
 
   async function listSubmissions(userId, filters) {
