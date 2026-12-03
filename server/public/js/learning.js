@@ -122,10 +122,7 @@
     const challengeList = root.querySelector('[data-challenge-list]');
     detail.setAttribute('aria-busy', 'true');
     try {
-      const [path, challengeResult] = await Promise.all([
-        api('/api/v1/learning-paths/' + encodeURIComponent(id)),
-        api('/api/v1/challenges?learningPathId=' + encodeURIComponent(id) + '&limit=100'),
-      ]);
+      const path = await api('/api/v1/learning-paths/' + encodeURIComponent(id));
       detail.replaceChildren();
       const header = node('header', 'path-hero card');
       const badges = node('div', 'learning-card__top');
@@ -156,7 +153,7 @@
       }
       header.append(actions);
       detail.append(header);
-      const challenges = Array.isArray(challengeResult.data) ? challengeResult.data : [];
+      const challenges = Array.isArray(path.challenges) ? path.challenges : [];
       root.querySelector('[data-challenge-count]').textContent = challenges.length + ' challenges';
       challengeList.replaceChildren();
       if (!challenges.length) challengeList.append(node('p', 'empty-state', 'No published challenges are available in this path yet.'));
