@@ -53,8 +53,11 @@ ALTER TABLE public.section_quiz_attempts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.section_completions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Published lessons are readable" ON public.learning_sections;
 CREATE POLICY "Published lessons are readable" ON public.learning_sections FOR SELECT TO authenticated USING (is_published=true);
+-- Quiz answer keys must never be readable directly by browser clients. The
+-- authenticated API server uses its server-only service-role client to fetch
+-- questions and strips correct_option before responding.
 DROP POLICY IF EXISTS "Published quiz questions are readable" ON public.section_quiz_questions;
-CREATE POLICY "Published quiz questions are readable" ON public.section_quiz_questions FOR SELECT TO authenticated USING (EXISTS (SELECT 1 FROM public.learning_sections s WHERE s.id=section_id AND s.is_published=true));
+REVOKE ALL ON public.section_quiz_questions FROM anon,authenticated;
 DROP POLICY IF EXISTS "Users read own quiz attempts" ON public.section_quiz_attempts;
 CREATE POLICY "Users read own quiz attempts" ON public.section_quiz_attempts FOR SELECT TO authenticated USING (auth.uid()=user_id);
 DROP POLICY IF EXISTS "Users read own section completions" ON public.section_completions;
