@@ -23,6 +23,8 @@ class ApiClient {
         _storage = storage ?? const FlutterSecureStorage();
 
   static const baseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:3000');
+  static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const publishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
   static const _accessKey = 'devtrellis.accessToken';
   static const _refreshKey = 'devtrellis.refreshToken';
   final http.Client _client;
@@ -62,7 +64,7 @@ class ApiClient {
     return Map<String, dynamic>.from(data is Map ? data : payload);
   }
 
-  Future<Map<String, dynamic>> _request(String method, String path, {Map<String, dynamic>? body}) async {
+  Future<Map<String, dynamic>> _request(String method, String path, {Map<String, dynamic>? body, bool retryAuth = true}) async {
     final uri = Uri.parse('$baseUrl$path');
     final token = await readAccessToken();
     final headers = <String, String>{
@@ -81,6 +83,9 @@ class ApiClient {
     }
     final decoded = response.body.isEmpty ? <String, dynamic>{} : _decode(response.body);
     if (response.statusCode == 401) {
+      if (retryAuth && await _refreshSession()) {
+        return _request(method, path, body: body, retryAuth: false);
+      }
       await clearTokens();
       onUnauthorized?.call();
       throw const ApiException('Your session expired. Please sign in again.', statusCode: 401);
@@ -91,6 +96,27 @@ class ApiClient {
       throw ApiException(message ?? 'Request failed (' + response.statusCode.toString() + ').', statusCode: response.statusCode);
     }
     return decoded;
+  }
+
+  Future<bool> _refreshSession() async {
+    final refreshToken = await _storage.read(key: _refreshKey);
+    if (refreshToken == null || refreshToken.isEmpty || supabaseUrl.isEmpty || publishableKey.isEmpty) return false;
+    try {
+      final response = await _client.post(
+        Uri.parse(supabaseUrl + '/auth/v1/token?grant_type=refresh_token'),
+        headers: {'Content-Type': 'application/json', 'apikey': publishableKey},
+        body: jsonEncode({'refresh_token': refreshToken}),
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode < 200 || response.statusCode >= 300) return false;
+      final payload = _decode(response.body);
+      final access = payload['access_token']?.toString();
+      final rotatedRefresh = payload['refresh_token']?.toString();
+      if (access == null || access.isEmpty) return false;
+      await saveTokens(access, rotatedRefresh);
+      return true;
+    } on Exception {
+      return false;
+    }
   }
 
   Map<String, dynamic> _decode(String source) {
