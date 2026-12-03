@@ -313,7 +313,48 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 }
 
-class AnalyticsScreen extends StatelessWidget{const AnalyticsScreen({super.key});@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Analytics')),body:FutureBuilder<Map<String,dynamic>>(future:context.read<ApiClient>().getMap('/api/v1/analytics/overview'),builder:(context,s){if(s.hasError)return ErrorPanel(s.error.toString());if(!s.hasData)return const Loading();final d=AnalyticsOverview.fromJson(s.data!);return ListView(padding:const EdgeInsets.all(16),children:[Metric('Completed',d.completed.toString()),Metric('Submissions',d.submissions.toString()),Metric('Streak',d.streak.toString()+' days'),const Section('Top error categories'),...d.topErrorCategories.map((v)=>ListTile(title:Text(v['category']?.toString()??'unknown'),subtitle:Text(v['relatedSkill']?.toString()??'General'),trailing:Text((v['count']??0).toString()))),const Section('Estimated skill progress'),...d.skillProgress.map((v)=>ListTile(title:Text(v['skillName']?.toString()??'General'),subtitle:Text(v['label']?.toString()??'Estimated progress'),trailing:Text((((v['estimatedProgress'] as num?)?.toDouble()??0)*100).round().toString()+'%'))),Text(d.recommendation)]);});}}
+class AnalyticsScreen extends StatelessWidget {
+  const AnalyticsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Analytics')),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: context.read<ApiClient>().getMap('/api/v1/analytics/overview'),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) return ErrorPanel(snapshot.error.toString());
+          if (!snapshot.hasData) return const Loading();
+          final data = AnalyticsOverview.fromJson(snapshot.data!);
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Metric('Completed', data.completed.toString()),
+              Metric('Submissions', data.submissions.toString()),
+              Metric('Streak', data.streak.toString() + ' days'),
+              const Section('Top error categories'),
+              ...data.topErrorCategories.map((item) => ListTile(
+                title: Text(item['category']?.toString() ?? 'unknown'),
+                subtitle: Text(item['relatedSkill']?.toString() ?? 'General'),
+                trailing: Text((item['count'] ?? 0).toString()),
+              )),
+              const Section('Estimated skill progress'),
+              ...data.skillProgress.map((item) {
+                final estimate = ((item['estimatedProgress'] as num?)?.toDouble() ?? 0) * 100;
+                return ListTile(
+                  title: Text(item['skillName']?.toString() ?? 'General'),
+                  subtitle: Text(item['label']?.toString() ?? 'Estimated progress'),
+                  trailing: Text(estimate.round().toString() + '%'),
+                );
+              }),
+              Text(data.recommendation),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
 
 class Metric extends StatelessWidget{const Metric(this.label,this.value,{super.key});final String label,value;@override Widget build(BuildContext context)=>Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(value,style:Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight:FontWeight.w800)),Text(label,style:const TextStyle(color:Colors.white60,fontSize:12))])));}
 class Section extends StatelessWidget{const Section(this.text,{super.key});final String text;@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.only(top:18,bottom:8),child:Text(text,style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.w800)));}
