@@ -43,6 +43,7 @@ function createApp() {
   app.use('/', require('./routes/views'));
   app.use('/api/v1', require('./modules/auth/router'));
   app.use('/api/v1', require('./modules/learning/router'));
+  app.use('/api/v1', require('./modules/assessments/router'));
   app.use('/api/v1', require('./modules/challenges/router'));
   app.use('/api/v1', require('./modules/diagnostics/router'));
   app.use('/api/v1', require('./modules/reviews/router'));
