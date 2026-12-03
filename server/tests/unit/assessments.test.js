@@ -25,16 +25,12 @@ test('quiz grading fails below the 70 percent threshold', () => {
   assert.equal(result.passed, false);
 });
 
-test('quiz grading uses rounded percentage for the pass threshold', () => {
-  const result = gradeQuiz(questions, {
-    'question-1': questions[0].correct_option,
-    'question-2': questions[1].correct_option,
-    'question-3': questions[2].correct_option,
-    'question-4': (questions[3].correct_option + 1) % 4,
-    'question-5': (questions[4].correct_option + 1) % 4,
-  }, 70);
-  assert.equal(result.score, 60);
-  assert.equal(result.passed, false);
+test('quiz grading accepts exactly 70 percent', () => {
+  const tenQuestions = Array.from({ length: 10 }, (_, index) => ({ id: 'q' + index, correct_option: index % 4, explanation: '' }));
+  const answers = Object.fromEntries(tenQuestions.map((question, index) => [question.id, index < 7 ? question.correct_option : (question.correct_option + 1) % 4]));
+  const result = gradeQuiz(tenQuestions, answers, 70);
+  assert.equal(result.score, 70);
+  assert.equal(result.passed, true);
 });
 
 test('quiz submission schema accepts indexed answers and rejects invalid option indexes', () => {
