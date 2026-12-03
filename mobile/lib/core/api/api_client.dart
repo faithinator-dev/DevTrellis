@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
@@ -26,6 +27,7 @@ class ApiClient {
   static const _refreshKey = 'devtrellis.refreshToken';
   final http.Client _client;
   final FlutterSecureStorage _storage;
+  VoidCallback? onUnauthorized;
 
   Future<String?> readAccessToken() => _storage.read(key: _accessKey);
   Future<void> saveTokens(String access, String? refresh) async {
@@ -80,6 +82,7 @@ class ApiClient {
     final decoded = response.body.isEmpty ? <String, dynamic>{} : _decode(response.body);
     if (response.statusCode == 401) {
       await clearTokens();
+      onUnauthorized?.call();
       throw const ApiException('Your session expired. Please sign in again.', statusCode: 401);
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
