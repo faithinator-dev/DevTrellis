@@ -21,7 +21,7 @@ Migrations live in `database/migrations/` and must be applied **in order**:
 | `001_initial_schema.sql` | All tables, indexes, and trigger functions |
 | `002_rls_policies.sql` | Row Level Security — enable and create policies |
 | `003_seed_learning_paths.sql` | Three initial learning paths (JavaScript × 2, Python × 1) |
-| `004_seed_challenges.sql` | Five challenges per learning path (15 total) |
+| `004_seed_challenges.sql` | Seeds five challenges for each of the three original paths (15 initial challenges) |
 | `005_progress_diagnostic_status.sql` | Adds the latest diagnostic outcome to each user's challenge progress |
 | `006_diagnostics_status.sql` | Stores the engine-reported status for standalone and submission diagnostics |
 | `007_supabase_security_hardening.sql` | Hardens Supabase trigger functions and RLS predicates |
@@ -43,7 +43,7 @@ All files are **idempotent** — safe to run more than once:
 2. Go to **SQL Editor** (left sidebar).
 3. Click **New query**.
 4. Paste the contents of `001_initial_schema.sql` and click **Run**.
-5. Repeat for `002_rls_policies.sql`, `003_seed_learning_paths.sql`, `004_seed_challenges.sql`, `005_progress_diagnostic_status.sql`, and `006_diagnostics_status.sql`, `007_supabase_security_hardening.sql`, and `008_expand_learning_catalogue.sql`.
+5. Repeat for migrations `002` through `008` in numeric order.
 6. Confirm in **Table Editor** that all tables are visible.
 
 ---
@@ -103,7 +103,7 @@ ORDER BY table_name;
 -- Should return 5 learning paths
 SELECT id, title, technology, difficulty FROM learning_paths ORDER BY order_index;
 
--- Should return 15 challenges (5 per path)
+-- Should return 25 challenges (5 per path across all five paths)
 SELECT learning_path_id, COUNT(*) FROM challenges GROUP BY learning_path_id;
 
 -- Should show RLS enabled on all user-data tables
@@ -136,7 +136,7 @@ ORDER BY tablename;
 - **Never commit** the Supabase `service_role` key or the `DATABASE_URL` connection string.
 - The service-role key is used server-side only (`server/.env`).
 - RLS policies in `002_rls_policies.sql` ensure that direct database connections can only read and write rows owned by the authenticated user.
-- The `handle_new_user` trigger (in `001_initial_schema.sql`) creates a `profiles` row automatically when a new user signs up via Supabase Auth. It runs as `SECURITY DEFINER` to bypass RLS.
+- The `handle_new_user` trigger creates a `profiles` row automatically when a new user signs up via Supabase Auth. Migration `007_supabase_security_hardening.sql` locks down its search path and execution privileges.
 
 ---
 
@@ -164,6 +164,6 @@ DROP FUNCTION IF EXISTS set_updated_at() CASCADE;
 DROP FUNCTION IF EXISTS handle_new_user() CASCADE;
 ```
 
-3. Re-apply all six migration files in order.
+3. Re-apply all eight migration files in order.
 
 **Never run a database reset against a production project.**
