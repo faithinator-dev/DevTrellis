@@ -3,7 +3,7 @@
 const { z } = require('zod');
 
 const listChallengesQuerySchema = z.object({
-  learningPathId: z.string().uuid().optional(),
+  learningPathId: z.guid().optional(),
   difficulty: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
   technology: z.string().trim().min(1).max(50).optional(),
   page: z.coerce.number().int().min(1).default(1),
