@@ -40,7 +40,8 @@ test('learning path query rejects unsafe pagination and unknown filters', () => 
   assert.equal(listLearningPathsQuerySchema.safeParse({ admin: 'true' }).success, false);
 });
 
-test('learning path route parameter must be a UUID', () => {
+test('learning path route accepts seeded PostgreSQL UUIDs and rejects malformed IDs', () => {
   assert.equal(learningPathParamsSchema.safeParse({ id: 'not-a-uuid' }).success, false);
   assert.equal(learningPathParamsSchema.safeParse({ id: '550e8400-e29b-41d4-a716-446655440000' }).success, true);
+  assert.equal(learningPathParamsSchema.safeParse({ id: 'a1b2c3d4-0001-0001-0001-000000000001' }).success, true);
 });
