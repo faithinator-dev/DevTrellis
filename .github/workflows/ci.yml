@@ -26,6 +26,8 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Check browser JavaScript syntax
+        run: for file in public/js/*.js; do node --check "$file"; done
       - name: Run server tests
         run: npm test
 
@@ -49,3 +51,5 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Run widget tests
         run: flutter test
+      - name: Build Android debug APK
+        run: flutter build apk --debug
