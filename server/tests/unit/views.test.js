@@ -221,6 +221,20 @@ describe('web layout', () => {
     assert.match(styles.body, /diagnostic-disclaimer/);
   });
 
+  it('offers common and custom languages in the debugging workspace', async () => {
+    const page = await get(server, '/debug');
+    assert.equal(page.status, 200);
+    for (const language of ['javascript', 'typescript', 'python', 'java', 'cpp', 'csharp', 'go', 'rust', 'php', 'ruby', 'swift', 'kotlin', 'dart', 'sql', 'bash', 'powershell', 'solidity']) {
+      assert.match(page.body, new RegExp('value="' + language + '"'));
+    }
+    assert.match(page.body, /value="other"/);
+    assert.match(page.body, /name="otherLanguage"/);
+
+    const script = await get(server, '/js/workspace-tools.js');
+    assert.match(script.body, /body\.otherLanguage/);
+    assert.match(script.body, /Enter the programming language you want to use/);
+  });
+
   it('preserves the JSON 404 contract for unknown routes', async () => {
     const response = await get(server, '/this-route-does-not-exist');
     assert.equal(response.status, 404);
