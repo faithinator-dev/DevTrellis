@@ -53,6 +53,7 @@ describe('web layout', () => {
     assert.match(response.body, /aria-expanded="false"/);
     assert.match(response.body, /role="dialog"/);
     assert.match(response.body, /DevTrellis — Grow as a developer/);
+    assert.equal(response.body.includes('\\n'), false, 'Rendered HTML must not contain escaped newline artifacts');
   });
 
   it('serves the design system stylesheets and mobile navigation script', async () => {
@@ -169,7 +170,8 @@ describe('web layout', () => {
     assert.equal(styles.status, 200);
     assert.match(styles.body, /@media \(max-width: 640px\)/);
   });
-\n  it('preserves the JSON 404 contract for unknown routes', async () => {
+
+  it('preserves the JSON 404 contract for unknown routes', async () => {
     const response = await get(server, '/this-route-does-not-exist');
     assert.equal(response.status, 404);
     assert.match(response.headers['content-type'], /application\/json/);

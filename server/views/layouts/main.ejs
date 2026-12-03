@@ -11,14 +11,16 @@
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/layout.css">
   <link rel="stylesheet" href="/css/auth.css">
-  <link rel="stylesheet" href="/css/workspace.css">\n  <link rel="stylesheet" href="/css/learning.css">
+  <link rel="stylesheet" href="/css/workspace.css">
+  <link rel="stylesheet" href="/css/learning.css">
   <script src="/js/mobile-nav.js" defer></script>
   <% if (['pages/login','pages/register','pages/forgot-password','pages/reset-password','pages/auth-callback'].includes(page)) { %>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <% } %>
   <script src="/js/auth.js" defer></script>
   <% if (page === 'pages/dashboard') { %><script src="/js/dashboard.js" defer></script><% } %>
-  <% if (page === 'pages/profile') { %><script src="/js/profile.js" defer></script><% } %>\n  <% if (['pages/learning-paths','pages/learning-path-detail','pages/challenge-detail','pages/submission-result'].includes(page)) { %><script src="/js/learning.js" defer></script><% } %>
+  <% if (page === 'pages/profile') { %><script src="/js/profile.js" defer></script><% } %>
+  <% if (['pages/learning-paths','pages/learning-path-detail','pages/challenge-detail','pages/submission-result'].includes(page)) { %><script src="/js/learning.js" defer></script><% } %>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
