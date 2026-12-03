@@ -21,7 +21,7 @@ class DevTrellisApp extends StatelessWidget {
       brightness: Brightness.dark,
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF9B8AFB), brightness: Brightness.dark),
       scaffoldBackgroundColor: const Color(0xFF0D0D12), useMaterial3: true,
-      cardTheme: const CardTheme(color: Color(0xFF191923), elevation: 0),
+      cardTheme: const CardThemeData(color: Color(0xFF191923), elevation: 0),
       inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: const Color(0xFF12121A), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
     ),
     home: const AuthGate(),
