@@ -123,6 +123,7 @@ All required variables are documented in [`server/.env.example`](server/.env.exa
 | Demo Script | [`docs/demo-script.md`](docs/demo-script.md) |
 | Submission Checklist | [`docs/submission-checklist.md`](docs/submission-checklist.md) |
 | Flutter Setup | [`mobile/README.md`](mobile/README.md) |
+| UI Overview | [`docs/ui-overview.md`](docs/ui-overview.md) |
 | Deployment Guide | [`docs/deployment.md`](docs/deployment.md) |
 
 ---
