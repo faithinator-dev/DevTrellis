@@ -53,6 +53,7 @@ describe('web layout', () => {
     assert.match(response.body, /aria-expanded="false"/);
     assert.match(response.body, /role="dialog"/);
     assert.match(response.body, /DevTrellis — Grow as a developer/);
+    assert.equal(response.body.includes('\\n'), false, 'Rendered HTML must not contain escaped newline artifacts');
   });
 
   it('serves the design system stylesheets and mobile navigation script', async () => {
