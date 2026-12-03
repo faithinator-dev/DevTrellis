@@ -26,7 +26,6 @@
  }
  async function loadSections(){
   list.replaceChildren(el('p','empty-state','Loading structured lessons…'));
-  panel.replaceChildren();
   try{
    const data=await api('/api/v1/learning-paths/'+encodeURIComponent(pathId)+'/sections');
    sections=data.sections||[];
