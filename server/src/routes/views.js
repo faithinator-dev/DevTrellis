@@ -19,5 +19,10 @@ router.get('/learning-paths', (_req, res) => renderPage('pages/learning-paths', 
 router.get('/learning-paths/:id', (_req, res) => renderPage('pages/learning-path-detail', 'Learning path — DevTrellis', res));
 router.get('/challenges/:id', (_req, res) => renderPage('pages/challenge-detail', 'Challenge — DevTrellis', res));
 router.get('/submission-result', (_req, res) => renderPage('pages/submission-result', 'Submission result — DevTrellis', res));
+router.get('/debug', (_req, res) => renderPage('pages/debug', 'Debugging workspace — DevTrellis', res));
+router.get('/diagnostic-history', (_req, res) => renderPage('pages/diagnostic-history', 'Diagnostic history — DevTrellis', res));
+router.get('/review', (_req, res) => renderPage('pages/review', 'Code review — DevTrellis', res));
+router.get('/progress', (_req, res) => renderPage('pages/progress', 'Challenge progress — DevTrellis', res));
+router.get('/analytics', (_req, res) => renderPage('pages/analytics', 'Analytics — DevTrellis', res));
 
 module.exports = router;
