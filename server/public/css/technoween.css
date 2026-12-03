@@ -112,3 +112,5 @@ input,textarea,select{accent-color:#B78CFF;}
  .card,.metric-card,.lesson-card{transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;}
  @keyframes techno-entrance{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 }
+
+.site-brand>span:last-child{display:flex;align-items:baseline;gap:.55rem;flex-wrap:wrap;}.site-brand__edition{color:var(--color-accent);font-family:var(--font-mono);font-size:.58rem;font-weight:700;letter-spacing:.12em;}
