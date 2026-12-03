@@ -1,0 +1,114 @@
+/* DevTrellis TechnoWeen visual identity — atmospheric, readable, responsive. */
+:root{
+ color-scheme:dark;
+ --color-brand:#B78CFF;
+ --color-brand-hover:#D0B1FF;
+ --color-brand-active:#9460E8;
+ --color-accent:#B7F34A;
+ --color-bg:#09080F;
+ --color-bg-elevated:#100D19;
+ --color-surface:#171222;
+ --color-surface-raised:#21182F;
+ --color-surface-hover:#2B2040;
+ --color-border:#38294B;
+ --color-border-strong:#5B416F;
+ --color-text:#F8F3FF;
+ --color-text-secondary:#D0C5DC;
+ --color-text-muted:#A99AB7;
+ --color-text-inverse:#120C19;
+ --color-success:#B7F34A;
+ --color-warning:#FFB347;
+ --color-danger:#FF718D;
+ --color-info:#9ADCFB;
+ --focus-ring:0 0 0 3px rgb(183 140 255 / 38%);
+ --shadow-sm:0 2px 12px rgb(0 0 0 / 24%);
+ --shadow-md:0 12px 32px rgb(0 0 0 / 34%),0 0 24px rgb(183 140 255 / 7%);
+ --shadow-lg:0 24px 64px rgb(0 0 0 / 48%),0 0 36px rgb(255 139 55 / 8%);
+}
+html{scrollbar-color:#6C4B86 #09080F;}
+body{
+ background:
+  radial-gradient(ellipse at 12% 4%,rgb(118 65 165 / 17%),transparent 35rem),
+  radial-gradient(ellipse at 94% 16%,rgb(255 119 47 / 9%),transparent 28rem),
+  radial-gradient(ellipse at 60% 100%,rgb(139 81 197 / 8%),transparent 34rem),
+  var(--color-bg);
+}
+::selection{background:rgb(183 140 255 / 38%);}
+a{ text-decoration-thickness:1px;text-underline-offset:3px; }
+.site-header{
+ background:rgb(9 8 15 / 86%);
+ border-bottom-color:rgb(183 140 255 / 22%);
+ box-shadow:0 8px 30px rgb(0 0 0 / 18%);
+}
+.site-brand__mark{
+ border:1px solid rgb(255 179 71 / 55%);
+ border-radius:10px 10px 13px 13px;
+ background:linear-gradient(145deg,#FFB347,#F47735 68%,#B84A37);
+ color:#1A0D12;
+ box-shadow:0 0 18px rgb(255 139 55 / 24%);
+}
+.site-brand__mark::after{content:"";position:absolute;}
+.site-brand{letter-spacing:-.045em;}
+.site-nav__link:hover,.site-nav__link[aria-current="page"]{color:var(--color-accent);}
+.site-nav__link[aria-current="page"]{text-shadow:0 0 16px rgb(183 243 74 / 25%);}
+.site-main{position:relative;}
+.site-main::before{
+ position:fixed;z-index:-1;inset:0;pointer-events:none;content:"";
+ background-image:linear-gradient(rgb(183 140 255 / 3%) 1px,transparent 1px),linear-gradient(90deg,rgb(183 140 255 / 3%) 1px,transparent 1px);
+ background-size:44px 44px;
+ mask-image:linear-gradient(to bottom,black,transparent 75%);
+}
+.btn--primary{
+ background:linear-gradient(115deg,#B78CFF,#9460E8);
+ color:#130D1C;
+ box-shadow:0 5px 20px rgb(153 96 232 / 20%);
+}
+.btn--primary:hover{background:linear-gradient(115deg,#D0B1FF,#AB80F3);color:#130D1C;transform:translateY(-1px);}
+.btn--outline{border-color:rgb(183 243 74 / 55%);color:var(--color-accent);}
+.btn--outline:hover{background:rgb(183 243 74 / 9%);color:#D7FF8C;}
+.card,.metric-card,.lesson-card,.quiz-card,.quiz-result{
+ border-color:rgb(183 140 255 / 19%);
+ background:linear-gradient(145deg,rgb(29 21 43 / 96%),rgb(17 13 26 / 98%));
+ box-shadow:var(--shadow-sm);
+}
+.card--interactive:hover,.lesson-card:hover{border-color:rgb(183 243 74 / 42%);box-shadow:var(--shadow-md);}
+.badge--brand{border-color:rgb(183 140 255 / 38%);background:rgb(183 140 255 / 13%);color:#D5BCFF;}
+.eyebrow{color:var(--color-accent);}
+.hero{
+ position:relative;isolation:isolate;max-width:68rem;
+ padding:clamp(2.5rem,7vw,5.5rem) clamp(1rem,5vw,3rem);
+ border:1px solid rgb(183 140 255 / 22%);
+ border-radius:28px;
+ background:radial-gradient(ellipse at 50% 0%,rgb(183 140 255 / 15%),transparent 60%),linear-gradient(145deg,rgb(31 21 45 / 94%),rgb(12 10 19 / 94%));
+ box-shadow:0 25px 80px rgb(0 0 0 / 32%),inset 0 1px rgb(255 255 255 / 4%);
+ overflow:hidden;
+}
+.hero::before,.hero::after{position:absolute;z-index:-1;pointer-events:none;font-family:var(--font-mono);font-weight:700;line-height:1;}
+.hero::before{content:"{ }";right:5%;top:12%;color:rgb(183 243 74 / 9%);font-size:clamp(4rem,12vw,9rem);transform:rotate(-12deg);}
+.hero::after{content:"✦";left:7%;bottom:12%;color:rgb(255 179 71 / 55%);font-size:2rem;text-shadow:0 0 24px rgb(255 139 55 / 55%);}
+.hero h1{max-width:56rem;font-size:clamp(2.5rem,6vw,4.7rem);}
+.hero h1 .text-brand{color:#C7A5FF;text-shadow:0 0 32px rgb(183 140 255 / 25%);}
+.hero__description{max-width:44rem;}
+.hero__eyebrow .badge{border-color:rgb(255 179 71 / 35%);background:rgb(255 179 71 / 9%);color:#FFC477;}
+.feature-card__number{color:var(--color-accent);}
+.closing-panel{border-color:rgb(255 179 71 / 25%);background:radial-gradient(ellipse at 0 50%,rgb(255 139 55 / 10%),transparent 55%),linear-gradient(120deg,var(--color-surface),var(--color-bg-elevated));}
+.metric-card__value{color:#D7C2FF;}
+.skill-track__fill{background:linear-gradient(90deg,#A66BF0,#B7F34A);}
+.workspace-feedback{background:rgb(183 140 255 / 7%);}
+.quiz-result--passed{border-color:rgb(183 243 74 / 55%);box-shadow:0 0 28px rgb(183 243 74 / 7%);}
+.quiz-result--retry{border-color:rgb(255 179 71 / 55%);}
+.lesson-card__heading .badge--success{color:#D5FF8B;}
+.site-footer{border-top-color:rgb(183 140 255 / 20%);background:rgb(12 9 18 / 92%);}
+.mobile-nav{background:#100D19;border-left-color:rgb(183 140 255 / 30%);}
+.mobile-menu-toggle{border-color:rgb(183 140 255 / 35%);background:#171222;}
+input,textarea,select{accent-color:#B78CFF;}
+@media(max-width:760px){
+ .hero{border-radius:20px;margin-bottom:var(--space-12);}
+ .hero::before{right:-1%;top:5%;font-size:5rem;}
+ .site-main{padding-block:var(--space-10);}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hero{animation:techno-entrance .55s ease-out both;}
+ .card,.metric-card,.lesson-card{transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;}
+ @keyframes techno-entrance{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+}
